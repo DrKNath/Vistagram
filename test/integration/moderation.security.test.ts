@@ -139,7 +139,7 @@ describe('Sanctions effectives et journal durable', () => {
             const saved = await prisma.report.findUniqueOrThrow({ where: { id } });
             expect(saved.status).toBe('RESOLVED'); expect(saved.targetSnapshot).not.toBe('');
         }
-        const log = await prisma.moderationLog.findFirstOrThrow({ where: { action: 'DELETE_POST' } });
+        const log = await prisma.moderationLog.findFirstOrThrow({ where: { action: 'DELETE_POST', targetId: postId } });
         expect(log.targetId).toBe(postId); expect(log.targetSnapshot).toContain('Un contenu signalé');
     });
     it('conserve le signalement même si l’auteur supprime lui-même sa publication', async () => {
