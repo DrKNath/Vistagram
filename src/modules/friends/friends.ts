@@ -334,18 +334,6 @@ export async function getRelationStatus(
 }
 
 /**
- * Indique si deux comptes sont amis.
- *
- * Point d'entrée pour les autres modules : le filtrage du fil (E3) et l'accès
- * aux conversations (E6) en dépendent. N'interrogez pas `prisma.friendship`
- * directement ailleurs, la logique de direction et de blocage divergerait.
- *
- * @param a Premier compte.
- * @param b Second compte.
- * @return `true` si l'amitié est acceptée.
- */
-
-/**
  * Récupère les identifiants des amis confirmés d'un compte.
  *
  * @param userId Compte concerné.
@@ -452,6 +440,18 @@ export async function suggestFriends(userId: number, limit = 10): Promise<Friend
         )
         .slice(0, limit);
 }
+
+/**
+ * Indique si deux comptes sont amis.
+ *
+ * Point d'entrée pour les autres modules : le filtrage du fil (E3) et l'accès
+ * aux conversations (E6) en dépendent. N'interrogez pas `prisma.friendship`
+ * directement ailleurs, la logique de direction et de blocage divergerait.
+ *
+ * @param a Premier compte.
+ * @param b Second compte.
+ * @return `true` si l'amitié est acceptée.
+ */
 export async function areFriends(a: number, b: number): Promise<boolean> {
     const relation = await findRelation(a, b);
     return relation?.status === 'ACCEPTED';
