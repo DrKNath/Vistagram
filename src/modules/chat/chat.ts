@@ -1,6 +1,7 @@
 import { prisma } from '../../config/db.js';
-import { areFriends } from '../friends/friends.js';
+import { areFriends, findRelation } from '../friends/friends.js';
 import { getIO } from '../../sockets/io.js';
+import { MEDIA_URL_PATTERN } from './chat.validation.js';
 import type {
     ConversationDetail,
     ConversationMember,
@@ -101,6 +102,45 @@ export async function assertMembership(conversationId: number, userId: number): 
     }
 
     throw new ChatError('Vous ne faites pas partie de cette conversation.', 403);
+}
+
+/**
+ * Vérifie qu'aucun blocage n'existe entre les deux membres d'une conversation
+ * à deux (une conversation de groupe reste ouverte même si deux de ses
+ * membres se sont bloqués par ailleurs : seul le blocage mutuel direct d'une
+ * discussion à deux est concerné).
+ *
+ * Avant ce contrôle, seule l'appartenance à la conversation était vérifiée :
+ * si Bob bloquait Alice après le début de leur conversation, Alice pouvait
+ * quand même continuer à lui écrire.
+ *
+ * @param conversationId Conversation visée.
+ * @param userId Auteur du message.
+ * @throws {ChatError} 403 si l'un des deux a bloqué l'autre.
+ */
+async function assertNotBlocked(conversationId: number, userId: number): Promise<void> {
+    const conversation = await prisma.conversation.findUnique({
+        where: { id: conversationId },
+        select: { isGroup: true },
+    });
+
+    if (!conversation || conversation.isGroup) {
+        return;
+    }
+
+    const other = await prisma.conversationParticipant.findFirst({
+        where: { conversationId, userId: { not: userId } },
+        select: { userId: true },
+    });
+
+    if (!other) {
+        return;
+    }
+
+    const relation = await findRelation(userId, other.userId);
+    if (relation?.status === 'BLOCKED') {
+        throw new ChatError('Vous ne pouvez pas écrire à ce compte.', 403);
+    }
 }
 
 /** Charge un groupe et vérifie que l'appelant en est administrateur. */
@@ -474,6 +514,15 @@ export async function sendMessage(
     mediaUrl?: string,
 ): Promise<MessageResponse> {
     await assertMembership(conversationId, userId);
+    await assertNotBlocked(conversationId, userId);
+
+    const trimmedMediaUrl = mediaUrl?.trim();
+    if (trimmedMediaUrl && !MEDIA_URL_PATTERN.test(trimmedMediaUrl)) {
+        // Revalidé ici (en plus de chat.validation.ts) car l'évènement Socket.io
+        // `send_message` appelle directement cette fonction, sans passer par la
+        // validation de la route REST.
+        throw new ChatError('mediaUrl invalide.', 400);
+    }
 
     const trimmedContent = content?.trim();
 
@@ -482,7 +531,7 @@ export async function sendMessage(
             conversationId,
             senderId: userId,
             content: trimmedContent && trimmedContent.length > 0 ? trimmedContent : null,
-            mediaUrl: mediaUrl && mediaUrl.trim().length > 0 ? mediaUrl.trim() : null,
+            mediaUrl: trimmedMediaUrl && trimmedMediaUrl.length > 0 ? trimmedMediaUrl : null,
         },
         include: { sender: { select: USER_SUMMARY_SELECT } },
     });

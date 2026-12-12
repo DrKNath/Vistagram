@@ -41,6 +41,14 @@ async function isMember(conversationId: number, userId: number): Promise<boolean
  * @param io Serveur Socket.io, créé dans `server.ts`.
  */
 export function registerChatSocket(io: Server): void {
+    // TODO(fusion avec `moderation`) : ce middleware ne vérifie que la
+    // validité du JWT. La branche `moderation` ajoute `isBanned` (et un futur
+    // `authVersion`) vérifiés par `requireAuth` sur toutes les routes REST,
+    // mais pas ici : un compte banni en REST (403) peut toujours se connecter
+    // et envoyer des messages via ce socket. À corriger au moment de la
+    // fusion, en relisant l'utilisateur en base ici comme le fait
+    // `requireAuth`, et idéalement en déconnectant ses sockets ouverts au
+    // moment du bannissement (room `user:<id>`).
     io.use((socket, next) => {
         const token = extractToken(socket);
         if (!token) {

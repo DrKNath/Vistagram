@@ -88,22 +88,40 @@
             const wrapper = document.createElement('div');
             wrapper.style.marginBottom = '8px';
 
-            let html = '<strong>' + escapeHtml(message.sender.username) + '</strong> ' +
-                '<small>(' + time + ')</small>';
+            // En-tête et texte : construits via innerHTML, mais avec escapeHtml
+            // sur chaque valeur insérée, donc sans risque d'injection.
+            const header = document.createElement('div');
+            header.innerHTML = '<strong>' + escapeHtml(message.sender.username) + '</strong> ' +
+                '<small>(' + escapeHtml(time) + ')</small>';
+            wrapper.appendChild(header);
 
             if (message.content) {
-                html += '<p style="margin: 2px 0;">' + escapeHtml(message.content) + '</p>';
+                const p = document.createElement('p');
+                p.style.margin = '2px 0';
+                p.textContent = message.content;
+                wrapper.appendChild(p);
             }
 
+            // Média : jamais de concaténation HTML ici. `mediaUrl` est déjà
+            // validé côté serveur (doit correspondre à un fichier produit par
+            // /api/media/uploads), mais on se protège aussi côté page : un
+            // élément créé via createElement puis sa propriété `.src` affectée
+            // ne peut pas injecter de balise ou de script, contrairement à une
+            // concaténation dans du innerHTML.
             if (message.mediaUrl) {
-                if (isVideoUrl(message.mediaUrl)) {
-                    html += '<video src="/' + message.mediaUrl + '" controls style="max-width: 250px; display:block;"></video>';
+                const isVideo = isVideoUrl(message.mediaUrl);
+                const mediaEl = document.createElement(isVideo ? 'video' : 'img');
+                mediaEl.src = '/' + message.mediaUrl;
+                mediaEl.style.maxWidth = '250px';
+                mediaEl.style.display = 'block';
+                if (isVideo) {
+                    mediaEl.controls = true;
                 } else {
-                    html += '<img src="/' + message.mediaUrl + '" alt="média" style="max-width: 250px; display:block;" />';
+                    mediaEl.alt = 'média';
                 }
+                wrapper.appendChild(mediaEl);
             }
 
-            wrapper.innerHTML = html;
             messagesEl.appendChild(wrapper);
             messagesEl.scrollTop = messagesEl.scrollHeight;
         }

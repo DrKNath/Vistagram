@@ -497,4 +497,83 @@ describe('messages avec média', () => {
 
         expect(response.status).toBe(400);
     });
+
+    it('refuse un mediaUrl qui ne correspond pas à un fichier généré par le module media (XSS stocké)', async () => {
+        await makeFriends(aliceId, bobId);
+        const agent = await loginAs(alice);
+        const created = await agent.post('/api/chat/conversations').send({ targetUserId: bobId });
+        const conversationId = created.body.conversation.id;
+
+        const response = await agent
+            .post(`/api/chat/conversations/${conversationId}/messages`)
+            .send({ mediaUrl: 'x" onerror="alert(1)' });
+
+        expect(response.status).toBe(400);
+    });
+
+    it('refuse une tentative de parcours de chemin dans mediaUrl', async () => {
+        await makeFriends(aliceId, bobId);
+        const agent = await loginAs(alice);
+        const created = await agent.post('/api/chat/conversations').send({ targetUserId: bobId });
+        const conversationId = created.body.conversation.id;
+
+        const response = await agent
+            .post(`/api/chat/conversations/${conversationId}/messages`)
+            .send({ mediaUrl: 'uploads/../../.env' });
+
+        expect(response.status).toBe(400);
+    });
+});
+
+describe('blocage', () => {
+    it('refuse d\'envoyer un message dans une conversation à deux si l\'un a bloqué l\'autre', async () => {
+        await makeFriends(aliceId, bobId);
+        const aliceAgent = await loginAs(alice);
+        const created = await aliceAgent.post('/api/chat/conversations').send({ targetUserId: bobId });
+        const conversationId = created.body.conversation.id;
+
+        // bob bloque alice après coup : la conversation existe déjà.
+        await prisma.friendship.deleteMany({
+            where: {
+                OR: [
+                    { userId: aliceId, friendId: bobId },
+                    { userId: bobId, friendId: aliceId },
+                ],
+            },
+        });
+        await prisma.friendship.create({ data: { userId: bobId, friendId: aliceId, status: 'BLOCKED' } });
+
+        const response = await aliceAgent
+            .post(`/api/chat/conversations/${conversationId}/messages`)
+            .send({ content: 'Salut' });
+
+        expect(response.status).toBe(403);
+    });
+
+    it('n\'empêche pas d\'écrire dans un groupe même si deux membres se sont bloqués par ailleurs', async () => {
+        await makeFriends(aliceId, bobId);
+        await makeFriends(aliceId, carolId);
+        const aliceAgent = await loginAs(alice);
+        const group = await aliceAgent
+            .post('/api/chat/conversations/group')
+            .send({ title: 'Groupe malgré le blocage', participantIds: [bobId, carolId] });
+        const conversationId = group.body.conversation.id;
+
+        await prisma.friendship.deleteMany({
+            where: {
+                OR: [
+                    { userId: bobId, friendId: carolId },
+                    { userId: carolId, friendId: bobId },
+                ],
+            },
+        });
+        await prisma.friendship.create({ data: { userId: bobId, friendId: carolId, status: 'BLOCKED' } });
+
+        const bobAgent = await loginAs(bob);
+        const response = await bobAgent
+            .post(`/api/chat/conversations/${conversationId}/messages`)
+            .send({ content: 'Toujours dans le groupe' });
+
+        expect(response.status).toBe(201);
+    });
 });

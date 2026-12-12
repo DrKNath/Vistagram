@@ -10,6 +10,17 @@ export const MAX_TITLE_LENGTH = 80;
 export const MIN_GROUP_INVITEES = 2;
 
 /**
+ * Format accepté pour `mediaUrl` : uniquement les chemins produits par
+ * `POST /api/media/uploads` (`uploads/media-<horodatage>.<extension>`).
+ *
+ * Sans ce filtre, n'importe quelle chaîne finissait injectée telle quelle
+ * dans `chat.html` (`<img src="...">`), ouvrant une faille XSS stockée : un
+ * message avec `mediaUrl` = `x" onerror="...` exécutait du JavaScript chez
+ * le destinataire dès l'ouverture de la conversation.
+ */
+export const MEDIA_URL_PATTERN = /^uploads\/[\w-]+\.[A-Za-z0-9]+$/;
+
+/**
  * Valide le corps d'une demande de démarrage de conversation à deux.
  *
  * @param data Corps brut de la requête.
@@ -97,6 +108,8 @@ export function validateSendMessageInput(data: UnknownRecord | undefined): strin
 
     if (mediaUrl !== undefined && typeof mediaUrl !== 'string') {
         errors.push('mediaUrl doit être une chaîne de caractères.');
+    } else if (typeof mediaUrl === 'string' && mediaUrl.trim().length > 0 && !MEDIA_URL_PATTERN.test(mediaUrl.trim())) {
+        errors.push('mediaUrl doit correspondre à un fichier généré par /api/media/uploads.');
     }
 
     if (!hasContent && !hasMedia) {
