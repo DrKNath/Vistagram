@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    ports:
+      - "1337:1337"
+    env_file:
+      - .env
+    volumes:
+      # Persiste la base SQLite et les fichiers uploadés entre deux
+      # redémarrages/reconstructions du conteneur (sinon tout repart de
+      # zéro à chaque "docker compose up --build").
+      - ./prisma:/app/prisma
+      - ./public/uploads:/app/public/uploads
+    restart: unless-stopped
