@@ -1,294 +1,422 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Amis — Vistagram</title>
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml" />
+    <script src="assets/js/theme.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/social.css" />
+    <link rel="stylesheet" href="assets/css/connections.css" />
+    <script src="assets/js/common.js" defer></script>
+    <script src="assets/js/social.js" defer></script>
+    <script src="assets/js/connections.js" defer></script>
+    <script src="assets/js/friends.js" defer></script>
   </head>
-  <body>
-    <!-- Page temporaire : le design sera fait par un autre membre de l'équipe -->
-    <h1>Amis</h1>
-    <p>
-      <a href="/dashboard.html">← Retour au tableau de bord</a> ·
-      <a href="/feed.html">Fil d'actualité</a>
-    </p>
-
-    <p id="me">Chargement...</p>
-
-    <p id="global-error" style="color: red"></p>
-
-    <h2>Ajouter un ami</h2>
-    <form id="search-form">
-      <label for="username-query">Pseudo</label><br />
-      <input
-        type="text"
-        id="username-query"
-        name="q"
-        minlength="2"
-        placeholder="ex : toto"
-        required
-      />
-      <button type="submit">Rechercher</button>
-    </form>
-    <p style="color: #666; font-size: 0.9em">
-      Pour tester le follow back, connecte-toi avec un deuxième compte dans une
-      fenêtre privée.
-    </p>
-    <div id="search-results"></div>
-    <p id="add-message"></p>
-
-    <h2>Demandes reçues</h2>
-    <div id="incoming">Chargement...</div>
-
-    <h2>Demandes envoyées</h2>
-    <div id="outgoing">Chargement...</div>
-
-    <h2>Mes amis</h2>
-    <div id="friends-list">Chargement...</div>
-
-    <script>
-      const meEl = document.getElementById("me");
-      const globalErrorEl = document.getElementById("global-error");
-      const searchForm = document.getElementById("search-form");
-      const searchResultsEl = document.getElementById("search-results");
-      const addMessageEl = document.getElementById("add-message");
-      const incomingEl = document.getElementById("incoming");
-      const outgoingEl = document.getElementById("outgoing");
-      const friendsListEl = document.getElementById("friends-list");
-
-      function escapeHtml(str) {
-        const div = document.createElement("div");
-        div.textContent = str;
-        return div.innerHTML;
-      }
-
-      async function api(path, options = {}) {
-        const response = await fetch(path, {
-          ...options,
-          credentials: "include",
-          headers: {
-            ...(options.body ? { "Content-Type": "application/json" } : {}),
-            ...options.headers,
-          },
-        });
-
-        if (response.status === 401) {
-          window.location.href = "/login.html";
-          throw new Error("Non authentifié.");
-        }
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-          throw new Error((data.errors || ["Erreur inconnue."]).join(" "));
-        }
-
-        return data;
-      }
-
-      function userLabel(user) {
-        return escapeHtml(user.username) + " (#" + user.id + ")";
-      }
-
-      function renderIncoming(requests) {
-        if (requests.length === 0) {
-          incomingEl.textContent = "Aucune demande reçue.";
-          return;
-        }
-
-        incomingEl.innerHTML = requests
-          .map(
-            (r) =>
-              '<div style="border: 1px solid #ccc; padding: 8px; margin-bottom: 6px;">' +
-              userLabel(r.user) +
-              ' <button data-id="' +
-              r.friendshipId +
-              '" class="accept-btn">✅ Accepter (follow back)</button>' +
-              ' <button data-id="' +
-              r.friendshipId +
-              '" class="reject-btn">❌ Refuser</button>' +
-              "</div>",
-          )
-          .join("");
-
-        incomingEl.querySelectorAll(".accept-btn").forEach((btn) => {
-          btn.addEventListener("click", () =>
-            respondToRequest(btn.dataset.id, "accepted"),
-          );
-        });
-        incomingEl.querySelectorAll(".reject-btn").forEach((btn) => {
-          btn.addEventListener("click", () =>
-            respondToRequest(btn.dataset.id, "rejected"),
-          );
-        });
-      }
-
-      function renderOutgoing(requests) {
-        if (requests.length === 0) {
-          outgoingEl.textContent = "Aucune demande envoyée.";
-          return;
-        }
-
-        outgoingEl.innerHTML = requests
-          .map(
-            (r) =>
-              '<div style="border: 1px solid #ccc; padding: 8px; margin-bottom: 6px;">' +
-              userLabel(r.user) +
-              " <em>(en attente)</em>" +
-              ' <button data-id="' +
-              r.friendshipId +
-              '" class="cancel-btn">Annuler</button>' +
-              "</div>",
-          )
-          .join("");
-
-        outgoingEl.querySelectorAll(".cancel-btn").forEach((btn) => {
-          btn.addEventListener("click", () => cancelRequest(btn.dataset.id));
-        });
-      }
-
-      function renderFriends(friends) {
-        if (friends.length === 0) {
-          friendsListEl.textContent = "Aucun ami pour le moment.";
-          return;
-        }
-
-        friendsListEl.innerHTML = friends
-          .map(
-            (f) =>
-              '<div style="border: 1px solid #ccc; padding: 8px; margin-bottom: 6px;">' +
-              userLabel(f) +
-              ' <button data-id="' +
-              f.id +
-              '" class="remove-btn">Retirer</button>' +
-              "</div>",
-          )
-          .join("");
-
-        friendsListEl.querySelectorAll(".remove-btn").forEach((btn) => {
-          btn.addEventListener("click", () => removeFriend(btn.dataset.id));
-        });
-      }
-
-      async function loadMe() {
-        const data = await api("/api/auth/me");
-        const user = data.user;
-        meEl.innerHTML =
-          "Connecté en tant que <strong>" +
-          escapeHtml(user.username) +
-          "</strong> (ID #" +
-          user.id +
-          ")";
-      }
-
-      async function loadAll() {
-        globalErrorEl.textContent = "";
-        try {
-          const [friendsData, requestsData] = await Promise.all([
-            api("/api/friends"),
-            api("/api/friends/requests"),
-          ]);
-          renderFriends(friendsData.friends);
-          renderIncoming(requestsData.incoming);
-          renderOutgoing(requestsData.outgoing);
-        } catch (err) {
-          globalErrorEl.textContent =
-            err.message || "Impossible de contacter le serveur.";
-        }
-      }
-
-      async function respondToRequest(friendshipId, status) {
-        try {
-          await api("/api/friends/" + friendshipId, {
-            method: "PATCH",
-            body: JSON.stringify({ status }),
-          });
-          loadAll();
-        } catch (err) {
-          globalErrorEl.textContent = err.message || "Action impossible.";
-        }
-      }
-
-      async function cancelRequest(friendshipId) {
-        try {
-          await api("/api/friends/requests/" + friendshipId, {
-            method: "DELETE",
-          });
-          loadAll();
-        } catch (err) {
-          globalErrorEl.textContent = err.message || "Action impossible.";
-        }
-      }
-
-      async function removeFriend(userId) {
-        try {
-          await api("/api/friends/" + userId, { method: "DELETE" });
-          loadAll();
-        } catch (err) {
-          globalErrorEl.textContent = err.message || "Action impossible.";
-        }
-      }
-
-      function renderSearchResults(users) {
-        if (users.length === 0) {
-          searchResultsEl.textContent = "Aucun compte trouvé.";
-          return;
-        }
-
-        searchResultsEl.innerHTML = users
-          .map(
-            (u) =>
-              '<div style="border: 1px solid #ccc; padding: 8px; margin-bottom: 6px;">' +
-              userLabel(u) +
-              ' <button data-id="' +
-              u.id +
-              '" class="send-request-btn">Envoyer une demande</button>' +
-              "</div>",
-          )
-          .join("");
-
-        searchResultsEl.querySelectorAll(".send-request-btn").forEach((btn) => {
-          btn.addEventListener("click", () =>
-            sendRequest(Number(btn.dataset.id)),
-          );
-        });
-      }
-
-      searchForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        addMessageEl.textContent = "";
-        const q = document.getElementById("username-query").value.trim();
-
-        try {
-          const data = await api(
-            "/api/users/search?q=" + encodeURIComponent(q),
-          );
-          renderSearchResults(data.users);
-        } catch (err) {
-          addMessageEl.style.color = "red";
-          addMessageEl.textContent = err.message || "Recherche impossible.";
-        }
-      });
-
-      async function sendRequest(targetUserId) {
-        addMessageEl.textContent = "";
-
-        try {
-          await api("/api/friends", {
-            method: "POST",
-            body: JSON.stringify({ targetUserId }),
-          });
-          addMessageEl.style.color = "green";
-          addMessageEl.textContent = "Demande envoyée.";
-          loadAll();
-        } catch (err) {
-          addMessageEl.style.color = "red";
-          addMessageEl.textContent =
-            err.message || "Impossible d'envoyer la demande.";
-        }
-      }
-
-      loadMe();
-      loadAll();
-    </script>
+  <body class="social-page" data-social data-page="friends">
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div class="social-layout">
+      <aside class="social-sidebar">
+        <a
+          class="brand"
+          href="feed.html"
+          data-social-link
+          aria-label="Vistagram, accueil"
+          ><img
+            src="assets/images/logo.svg"
+            alt=""
+            width="38"
+            height="38"
+          /><span
+            ><span class="brand-word">Vistagram</span
+            ><span class="brand-subtitle">Des moments qui comptent.</span></span
+          ></a
+        >
+        <div class="social-nav-label">TON UNIVERS</div>
+        <nav class="social-nav" aria-label="Navigation principale">
+          <a
+            href="feed.html"
+            data-social-link
+            data-nav="feed"
+            aria-label="Accueil"
+            ><span data-icon="home" aria-hidden="true"></span
+            ><span>Accueil</span></a
+          >
+          <a
+            href="feed.html?view=explore"
+            data-social-link
+            data-nav="explore"
+            aria-label="Explorer"
+            ><span data-icon="compass" aria-hidden="true"></span
+            ><span>Explorer</span></a
+          >
+          <a
+            href="friends.html"
+            data-social-link
+            data-nav="friends"
+            aria-label="Amis"
+            ><span data-icon="users" aria-hidden="true"></span
+            ><span>Amis</span></a
+          >
+          <a
+            href="stories.html"
+            data-social-link
+            data-nav="stories"
+            aria-label="Stories"
+            ><span data-icon="play" aria-hidden="true"></span
+            ><span>Stories</span><small>Aperçu</small></a
+          >
+          <a
+            href="create.html"
+            data-social-link
+            data-nav="create"
+            aria-label="Créer une publication"
+            ><span data-icon="plus" aria-hidden="true"></span
+            ><span>Créer une publication</span></a
+          >
+          <button
+            type="button"
+            disabled
+            title="La messagerie arrive prochainement"
+          >
+            <span data-icon="chat" aria-hidden="true"></span
+            ><span>Messages</span><small>Bientôt</small>
+          </button>
+        </nav>
+        <a
+          class="button button-primary sidebar-publish"
+          href="create.html"
+          data-social-link
+          ><span data-icon="plus" aria-hidden="true"></span>Partager un
+          moment</a
+        >
+        <div class="social-sidebar-bottom">
+          <div class="sidebar-message">
+            <img
+              src="assets/images/logo.svg"
+              alt=""
+              width="29"
+              height="29"
+            /><strong>Fais place à ton univers.</strong>
+            <p>Ton regard, tes couleurs,<br />les moments qui comptent.</p>
+          </div>
+          <a
+            class="profile-shortcut"
+            href="dashboard.html"
+            data-social-link
+            data-nav="profile"
+            aria-label="Ouvrir mon profil et mes informations"
+            ><span data-user-avatar></span
+            ><span class="shortcut-name"
+              ><strong data-username>Mon profil</strong
+              ><small>Mon profil et mes infos</small></span
+            ><span data-icon="chevron" aria-hidden="true"></span
+          ></a>
+        </div>
+      </aside>
+      <main id="main" class="social-main">
+        <header class="social-topbar">
+          <div class="breadcrumb">
+            <span>Mon univers</span
+            ><span data-icon="chevron" aria-hidden="true"></span
+            ><strong id="page-name">Amis</strong>
+          </div>
+          <div class="topbar-actions">
+            <a
+              class="icon-button notification-bell"
+              href="notifications.html"
+              data-social-link
+              data-nav="notifications"
+              aria-label="Notifications, demandes d’amis"
+              title="Demandes d’amis"
+              ><span data-icon="bell" aria-hidden="true"></span
+              ><span
+                class="notification-badge"
+                data-request-badge
+                aria-hidden="true"
+                hidden
+              ></span></a
+            ><a
+              class="mobile-profile"
+              href="dashboard.html"
+              data-social-link
+              aria-label="Ouvrir mon profil"
+              ><span data-user-avatar></span></a
+            ><button
+              class="icon-button"
+              type="button"
+              data-theme-toggle
+              aria-label="Activer le mode clair"
+            ></button>
+          </div>
+        </header>
+        <div id="social-demo" class="demo-banner" hidden>
+          <span data-icon="info" aria-hidden="true"></span
+          ><span>Aperçu visuel · profils et publications fictifs.</span
+          ><a href="login.html">Se connecter</a>
+        </div>
+        <p id="app-loading" class="loading-state" role="status">
+          Chargement de ton univers…
+        </p>
+        <section id="app-error" class="state-panel" hidden>
+          <h1>Un instant…</h1>
+          <p id="app-error-text" role="status"></p>
+          <button class="button button-primary" type="button" data-reload>
+            Réessayer
+          </button>
+        </section>
+        <div id="social-content" hidden>
+          <section class="page-intro">
+            <div>
+              <p class="eyebrow">TON CERCLE. TES CONNEXIONS.</p>
+              <h1>Les gens qui comptent.</h1>
+              <p class="muted">
+                Retrouve tes amis. Fais place à de nouvelles rencontres.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="button button-primary button-small"
+              data-open-discover
+            >
+              <span data-icon="userPlus" aria-hidden="true"></span>Ajouter un
+              ami
+            </button>
+          </section>
+          <div class="connections-layout">
+            <section class="connections-main" aria-label="Gérer mes amis">
+              <div
+                class="connection-tabs"
+                role="tablist"
+                aria-label="Sections des amis"
+              >
+                <button
+                  type="button"
+                  id="tab-friends"
+                  role="tab"
+                  aria-controls="panel-friends"
+                  aria-selected="true"
+                  data-connection-tab="friends"
+                >
+                  Mes amis <span data-friends-count>—</span></button
+                ><button
+                  type="button"
+                  id="tab-discover"
+                  role="tab"
+                  aria-controls="panel-discover"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-connection-tab="discover"
+                >
+                  Trouver des amis</button
+                ><button
+                  type="button"
+                  id="tab-sent"
+                  role="tab"
+                  aria-controls="panel-sent"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-connection-tab="sent"
+                >
+                  Envoyées <span data-outgoing-count>—</span>
+                </button>
+              </div>
+              <div class="connections-status">
+                <p id="connections-loading" class="muted" role="status">
+                  Chargement de tes connexions…
+                </p>
+                <div id="connections-error" class="connection-error" hidden>
+                  <p role="status"></p>
+                  <button
+                    type="button"
+                    class="text-link"
+                    data-reload-connections
+                  >
+                    Réessayer
+                  </button>
+                </div>
+                <p
+                  id="connection-action-message"
+                  class="form-message"
+                  role="status"
+                  hidden
+                ></p>
+              </div>
+              <section
+                id="panel-friends"
+                role="tabpanel"
+                aria-labelledby="tab-friends"
+              >
+                <div class="connections-section-heading">
+                  <h2 tabindex="-1">Ton cercle</h2>
+                  <label class="connection-search"
+                    ><span data-icon="search" aria-hidden="true"></span
+                    ><span class="visually-hidden"
+                      >Rechercher dans mes amis</span
+                    ><input
+                      id="friend-search"
+                      type="search"
+                      placeholder="Rechercher un ami…"
+                      autocomplete="off"
+                  /></label>
+                </div>
+                <div id="friends-list" class="friend-grid"></div>
+              </section>
+              <section
+                id="panel-discover"
+                role="tabpanel"
+                aria-labelledby="tab-discover"
+                hidden
+              >
+                <div class="discover-heading">
+                  <span
+                    class="connection-illustration"
+                    data-icon="userPlus"
+                    aria-hidden="true"
+                  ></span>
+                  <h2>Un pseudo suffit.</h2>
+                  <p>
+                    Retrouve les personnes avec qui tu veux partager tes
+                    moments.
+                  </p>
+                </div>
+                <form id="user-search-form" class="user-search-form">
+                  <label class="connection-search"
+                    ><span data-icon="search" aria-hidden="true"></span
+                    ><span class="visually-hidden"
+                      >Pseudo du compte à rechercher</span
+                    ><input
+                      id="user-search"
+                      name="q"
+                      type="search"
+                      minlength="2"
+                      maxlength="80"
+                      required
+                      placeholder="Chercher un pseudo…"
+                      autocomplete="off" /></label
+                  ><button
+                    class="button button-primary button-small"
+                    type="submit"
+                  >
+                    Rechercher
+                  </button>
+                </form>
+                <p id="search-message" class="search-message" role="status">
+                  Saisis au moins 2 caractères.
+                </p>
+                <div id="user-results" class="people-list"></div>
+              </section>
+              <section
+                id="panel-sent"
+                role="tabpanel"
+                aria-labelledby="tab-sent"
+                hidden
+              >
+                <div class="connections-section-heading">
+                  <h2 tabindex="-1">En attendant leur réponse</h2>
+                  <span class="pill">Demandes envoyées</span>
+                </div>
+                <div id="outgoing-list" class="people-list"></div>
+              </section>
+            </section>
+            <aside class="connections-aside">
+              <a
+                class="request-preview-card"
+                href="notifications.html"
+                data-social-link
+                ><span
+                  class="connection-illustration"
+                  data-icon="bell"
+                  aria-hidden="true"
+                ></span>
+                <div class="preview-avatars" id="request-avatars"></div>
+                <h2>On pense à toi.</h2>
+                <p id="request-summary">Retrouve tes demandes d’amis.</p>
+                <span class="request-card-link"
+                  >Voir les demandes
+                  <span data-icon="arrow" aria-hidden="true"></span></span
+              ></a>
+              <div class="connection-note">
+                <span data-icon="users" aria-hidden="true"></span>
+                <h2>Un peu plus proches.</h2>
+                <p>
+                  Une demande acceptée vous permet de découvrir vos publications
+                  réservées aux amis.
+                </p>
+              </div>
+              <a
+                class="back-profile-link"
+                href="dashboard.html"
+                data-social-link
+                ><span data-icon="user" aria-hidden="true"></span>Retour à mon
+                profil <span data-icon="arrow" aria-hidden="true"></span
+              ></a>
+            </aside>
+          </div>
+        </div>
+        <footer class="social-footer">
+          Vistagram · Des moments qui comptent.<span
+            >Ton regard. Ton univers.</span
+          >
+        </footer>
+        <noscript
+          ><p class="form-message">
+            Active JavaScript pour utiliser Vistagram.
+          </p></noscript
+        >
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <dialog
+      id="confirm-delete"
+      class="small-dialog"
+      aria-labelledby="delete-title"
+    >
+      <h2 id="delete-title">Supprimer ce moment ?</h2>
+      <p>Cette publication sera retirée de ton profil et du fil d’actualité.</p>
+      <p class="form-message" role="status" tabindex="-1" hidden></p>
+      <div class="dialog-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          data-cancel-delete
+        >
+          Garder</button
+        ><button class="button button-danger" type="button" data-confirm-delete>
+          Supprimer
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="share-dialog"
+      class="small-dialog"
+      aria-labelledby="share-title"
+    >
+      <h2 id="share-title">Lien de la publication</h2>
+      <p>Copie ce lien. L’accès reste limité à l’audience de la publication.</p>
+      <input aria-label="Lien à copier" readonly /><button
+        class="button button-secondary"
+        type="button"
+        data-close-dialog
+      >
+        Fermer
+      </button>
+    </dialog>
+    <dialog
+      id="remove-friend-dialog"
+      class="small-dialog"
+      aria-labelledby="remove-friend-title"
+    >
+      <h2 id="remove-friend-title">Retirer cet ami ?</h2>
+      <p id="remove-friend-description"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button button-secondary" data-keep-friend>
+          Garder</button
+        ><button type="button" class="button button-danger" data-remove-friend>
+          Retirer
+        </button>
+      </div>
+    </dialog>
   </body>
 </html>

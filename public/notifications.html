@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notifications — Vistagram</title>
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml" />
+    <script src="assets/js/theme.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/social.css" />
+    <link rel="stylesheet" href="assets/css/connections.css" />
+    <script src="assets/js/common.js" defer></script>
+    <script src="assets/js/social.js" defer></script>
+    <script src="assets/js/connections.js" defer></script>
+    <script src="assets/js/friends.js" defer></script>
+  </head>
+  <body class="social-page" data-social data-page="notifications">
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div class="social-layout">
+      <aside class="social-sidebar">
+        <a
+          class="brand"
+          href="feed.html"
+          data-social-link
+          aria-label="Vistagram, accueil"
+          ><img
+            src="assets/images/logo.svg"
+            alt=""
+            width="38"
+            height="38"
+          /><span
+            ><span class="brand-word">Vistagram</span
+            ><span class="brand-subtitle">Des moments qui comptent.</span></span
+          ></a
+        >
+        <div class="social-nav-label">TON UNIVERS</div>
+        <nav class="social-nav" aria-label="Navigation principale">
+          <a
+            href="feed.html"
+            data-social-link
+            data-nav="feed"
+            aria-label="Accueil"
+            ><span data-icon="home" aria-hidden="true"></span
+            ><span>Accueil</span></a
+          >
+          <a
+            href="feed.html?view=explore"
+            data-social-link
+            data-nav="explore"
+            aria-label="Explorer"
+            ><span data-icon="compass" aria-hidden="true"></span
+            ><span>Explorer</span></a
+          >
+          <a
+            href="friends.html"
+            data-social-link
+            data-nav="friends"
+            aria-label="Amis"
+            ><span data-icon="users" aria-hidden="true"></span
+            ><span>Amis</span></a
+          >
+          <a
+            href="stories.html"
+            data-social-link
+            data-nav="stories"
+            aria-label="Stories"
+            ><span data-icon="play" aria-hidden="true"></span
+            ><span>Stories</span><small>Aperçu</small></a
+          >
+          <a
+            href="create.html"
+            data-social-link
+            data-nav="create"
+            aria-label="Créer une publication"
+            ><span data-icon="plus" aria-hidden="true"></span
+            ><span>Créer une publication</span></a
+          >
+          <button
+            type="button"
+            disabled
+            title="La messagerie arrive prochainement"
+          >
+            <span data-icon="chat" aria-hidden="true"></span
+            ><span>Messages</span><small>Bientôt</small>
+          </button>
+        </nav>
+        <a
+          class="button button-primary sidebar-publish"
+          href="create.html"
+          data-social-link
+          ><span data-icon="plus" aria-hidden="true"></span>Partager un
+          moment</a
+        >
+        <div class="social-sidebar-bottom">
+          <div class="sidebar-message">
+            <img
+              src="assets/images/logo.svg"
+              alt=""
+              width="29"
+              height="29"
+            /><strong>Fais place à ton univers.</strong>
+            <p>Ton regard, tes couleurs,<br />les moments qui comptent.</p>
+          </div>
+          <a
+            class="profile-shortcut"
+            href="dashboard.html"
+            data-social-link
+            data-nav="profile"
+            aria-label="Ouvrir mon profil et mes informations"
+            ><span data-user-avatar></span
+            ><span class="shortcut-name"
+              ><strong data-username>Mon profil</strong
+              ><small>Mon profil et mes infos</small></span
+            ><span data-icon="chevron" aria-hidden="true"></span
+          ></a>
+        </div>
+      </aside>
+      <main id="main" class="social-main">
+        <header class="social-topbar">
+          <div class="breadcrumb">
+            <span>Mon univers</span
+            ><span data-icon="chevron" aria-hidden="true"></span
+            ><strong id="page-name">Notifications</strong>
+          </div>
+          <div class="topbar-actions">
+            <a
+              class="icon-button notification-bell"
+              href="notifications.html"
+              data-social-link
+              data-nav="notifications"
+              aria-label="Notifications, demandes d’amis"
+              title="Demandes d’amis"
+              ><span data-icon="bell" aria-hidden="true"></span
+              ><span
+                class="notification-badge"
+                data-request-badge
+                aria-hidden="true"
+                hidden
+              ></span></a
+            ><a
+              class="mobile-profile"
+              href="dashboard.html"
+              data-social-link
+              aria-label="Ouvrir mon profil"
+              ><span data-user-avatar></span></a
+            ><button
+              class="icon-button"
+              type="button"
+              data-theme-toggle
+              aria-label="Activer le mode clair"
+            ></button>
+          </div>
+        </header>
+        <div id="social-demo" class="demo-banner" hidden>
+          <span data-icon="info" aria-hidden="true"></span
+          ><span>Aperçu visuel · profils et publications fictifs.</span
+          ><a href="login.html">Se connecter</a>
+        </div>
+        <p id="app-loading" class="loading-state" role="status">
+          Chargement de ton univers…
+        </p>
+        <section id="app-error" class="state-panel" hidden>
+          <h1>Un instant…</h1>
+          <p id="app-error-text" role="status"></p>
+          <button class="button button-primary" type="button" data-reload>
+            Réessayer
+          </button>
+        </section>
+        <div id="social-content" hidden>
+          <section class="page-intro">
+            <div>
+              <p class="eyebrow">LES LIENS COMMENCENT ICI.</p>
+              <h1>Tes notifications.</h1>
+              <p class="muted">
+                De nouvelles personnes souhaitent rejoindre ton cercle.
+              </p>
+            </div>
+            <a
+              class="button button-secondary button-small"
+              href="friends.html"
+              data-social-link
+              ><span data-icon="users" aria-hidden="true"></span>Voir mes
+              amis</a
+            >
+          </section>
+          <div class="connections-layout">
+            <section class="connections-main" aria-label="Demandes d’amis">
+              <div class="notification-heading">
+                <span
+                  class="notification-heading-icon"
+                  data-icon="bell"
+                  aria-hidden="true"
+                ></span>
+                <div>
+                  <h2>Demandes d’amis</h2>
+                  <p>À toi de choisir avec qui partager.</p>
+                </div>
+                <button
+                  type="button"
+                  class="icon-button"
+                  data-reload-connections
+                  aria-label="Actualiser les demandes"
+                >
+                  <span data-icon="refresh" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div
+                class="connection-tabs"
+                role="tablist"
+                aria-label="Types de demandes"
+              >
+                <button
+                  type="button"
+                  id="tab-incoming"
+                  role="tab"
+                  aria-controls="panel-incoming"
+                  aria-selected="true"
+                  data-connection-tab="incoming"
+                >
+                  Reçues <span data-incoming-count>—</span></button
+                ><button
+                  type="button"
+                  id="tab-sent"
+                  role="tab"
+                  aria-controls="panel-sent"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-connection-tab="sent"
+                >
+                  Envoyées <span data-outgoing-count>—</span>
+                </button>
+              </div>
+              <div class="connections-status">
+                <p id="connections-loading" class="muted" role="status">
+                  Chargement de tes demandes…
+                </p>
+                <div id="connections-error" class="connection-error" hidden>
+                  <p role="status"></p>
+                  <button
+                    type="button"
+                    class="text-link"
+                    data-reload-connections
+                  >
+                    Réessayer
+                  </button>
+                </div>
+                <p
+                  id="connection-action-message"
+                  class="form-message"
+                  role="status"
+                  hidden
+                ></p>
+              </div>
+              <section
+                id="panel-incoming"
+                role="tabpanel"
+                aria-labelledby="tab-incoming"
+              >
+                <h2 class="visually-hidden" tabindex="-1">Demandes reçues</h2>
+                <div id="incoming-list" class="people-list"></div>
+              </section>
+              <section
+                id="panel-sent"
+                role="tabpanel"
+                aria-labelledby="tab-sent"
+                hidden
+              >
+                <h2 class="visually-hidden" tabindex="-1">Demandes envoyées</h2>
+                <div id="outgoing-list" class="people-list"></div>
+              </section>
+              <p class="notification-footer">
+                <span class="live-dot" aria-hidden="true"></span>Tes demandes
+                sont actualisées automatiquement.
+              </p>
+            </section>
+            <aside class="connections-aside">
+              <div class="circle-card">
+                <div class="circle-art" aria-hidden="true">
+                  <span data-icon="users"></span><i></i><b></b>
+                </div>
+                <p class="eyebrow">PLUS DE LIENS.</p>
+                <h2>Ton univers,<br />bien entouré.</h2>
+                <p>
+                  Retrouve tes amis et partage les moments qui vous rapprochent.
+                </p>
+                <a
+                  class="button button-primary"
+                  href="friends.html?tab=discover"
+                  data-social-link
+                  >Retrouver des amis
+                  <span data-icon="userPlus" aria-hidden="true"></span
+                ></a>
+              </div>
+              <div class="connection-note">
+                <span data-icon="shield" aria-hidden="true"></span>
+                <h2>Ton cercle, ton choix.</h2>
+                <p>
+                  Accepte une demande pour devenir amis, ou refuse-la si tu
+                  préfères.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+        <footer class="social-footer">
+          Vistagram · Des moments qui comptent.<span
+            >Ton regard. Ton univers.</span
+          >
+        </footer>
+        <noscript
+          ><p class="form-message">
+            Active JavaScript pour utiliser Vistagram.
+          </p></noscript
+        >
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <dialog
+      id="confirm-delete"
+      class="small-dialog"
+      aria-labelledby="delete-title"
+    >
+      <h2 id="delete-title">Supprimer ce moment ?</h2>
+      <p>Cette publication sera retirée de ton profil et du fil d’actualité.</p>
+      <p class="form-message" role="status" tabindex="-1" hidden></p>
+      <div class="dialog-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          data-cancel-delete
+        >
+          Garder</button
+        ><button class="button button-danger" type="button" data-confirm-delete>
+          Supprimer
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="share-dialog"
+      class="small-dialog"
+      aria-labelledby="share-title"
+    >
+      <h2 id="share-title">Lien de la publication</h2>
+      <p>Copie ce lien. L’accès reste limité à l’audience de la publication.</p>
+      <input aria-label="Lien à copier" readonly /><button
+        class="button button-secondary"
+        type="button"
+        data-close-dialog
+      >
+        Fermer
+      </button>
+    </dialog>
+    <dialog
+      id="remove-friend-dialog"
+      class="small-dialog"
+      aria-labelledby="remove-friend-title"
+    >
+      <h2 id="remove-friend-title">Retirer cet ami ?</h2>
+      <p id="remove-friend-description"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button button-secondary" data-keep-friend>
+          Garder</button
+        ><button type="button" class="button button-danger" data-remove-friend>
+          Retirer
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>

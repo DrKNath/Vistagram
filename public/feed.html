@@ -1,241 +1,367 @@
 <!doctype html>
-<html lang="fr">
-<head>
+<html lang="fr" data-theme="dark">
+  <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/css/moderation.css"><title>Fil d'actualité — Vistagram</title>
-</head>
-<body class="mod-page"><main>
-    <!-- Page temporaire : le design sera fait par un autre membre de l'équipe -->
-    <h1>Fil d'actualité</h1>
-    <p><a href="/dashboard.html">← Retour au tableau de bord</a></p>
-
-    <h2>Créer un post</h2>
-    <form id="post-form">
-        <div>
-            <label for="content">Contenu</label><br />
-            <textarea id="content" name="content" rows="3" cols="40" required></textarea>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accueil — Vistagram</title>
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml" />
+    <script src="assets/js/theme.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/social.css" />
+    <link rel="stylesheet" href="assets/css/connections.css" />
+    <script src="assets/js/common.js" defer></script>
+    <script src="assets/js/social.js" defer></script>
+    <script src="assets/js/connections.js" defer></script>
+    <script src="assets/js/feed.js" defer></script>
+  </head>
+  <body class="social-page" data-social data-page="feed">
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div class="social-layout">
+      <aside class="social-sidebar">
+        <a
+          class="brand"
+          href="feed.html"
+          data-social-link
+          aria-label="Vistagram, accueil"
+          ><img
+            src="assets/images/logo.svg"
+            alt=""
+            width="38"
+            height="38"
+          /><span
+            ><span class="brand-word">Vistagram</span
+            ><span class="brand-subtitle">Des moments qui comptent.</span></span
+          ></a
+        >
+        <div class="social-nav-label">TON UNIVERS</div>
+        <nav class="social-nav" aria-label="Navigation principale">
+          <a
+            href="feed.html"
+            data-social-link
+            data-nav="feed"
+            aria-label="Accueil"
+            ><span data-icon="home" aria-hidden="true"></span
+            ><span>Accueil</span></a
+          >
+          <a
+            href="feed.html?view=explore"
+            data-social-link
+            data-nav="explore"
+            aria-label="Explorer"
+            ><span data-icon="compass" aria-hidden="true"></span
+            ><span>Explorer</span></a
+          >
+          <a
+            href="friends.html"
+            data-social-link
+            data-nav="friends"
+            aria-label="Amis"
+            ><span data-icon="users" aria-hidden="true"></span
+            ><span>Amis</span></a
+          >
+          <a
+            href="stories.html"
+            data-social-link
+            data-nav="stories"
+            aria-label="Stories"
+            ><span data-icon="play" aria-hidden="true"></span
+            ><span>Stories</span><small>Aperçu</small></a
+          >
+          <a
+            href="create.html"
+            data-social-link
+            data-nav="create"
+            aria-label="Créer une publication"
+            ><span data-icon="plus" aria-hidden="true"></span
+            ><span>Créer une publication</span></a
+          >
+          <button
+            type="button"
+            disabled
+            title="La messagerie arrive prochainement"
+          >
+            <span data-icon="chat" aria-hidden="true"></span
+            ><span>Messages</span><small>Bientôt</small>
+          </button>
+        </nav>
+        <a
+          class="button button-primary sidebar-publish"
+          href="create.html"
+          data-social-link
+          ><span data-icon="plus" aria-hidden="true"></span>Partager un
+          moment</a
+        >
+        <div class="social-sidebar-bottom">
+          <div class="sidebar-message">
+            <img
+              src="assets/images/logo.svg"
+              alt=""
+              width="29"
+              height="29"
+            /><strong>Fais place à ton univers.</strong>
+            <p>Ton regard, tes couleurs,<br />les moments qui comptent.</p>
+          </div>
+          <a
+            class="profile-shortcut"
+            href="dashboard.html"
+            data-social-link
+            data-nav="profile"
+            aria-label="Ouvrir mon profil et mes informations"
+            ><span data-user-avatar></span
+            ><span class="shortcut-name"
+              ><strong data-username>Mon profil</strong
+              ><small>Mon profil et mes infos</small></span
+            ><span data-icon="chevron" aria-hidden="true"></span
+          ></a>
         </div>
-        <div>
-            <label for="mediaFile">Photo ou vidéo (optionnel)</label><br />
-            <input type="file" id="mediaFile" name="mediaFile" accept="image/*,video/*" />
+      </aside>
+      <main id="main" class="social-main">
+        <header class="social-topbar">
+          <div class="breadcrumb">
+            <span>Mon univers</span
+            ><span data-icon="chevron" aria-hidden="true"></span
+            ><strong id="page-name">Accueil</strong>
+          </div>
+          <div class="topbar-actions">
+            <a
+              class="icon-button notification-bell"
+              href="notifications.html"
+              data-social-link
+              data-nav="notifications"
+              aria-label="Notifications, demandes d’amis"
+              title="Demandes d’amis"
+              ><span data-icon="bell" aria-hidden="true"></span
+              ><span
+                class="notification-badge"
+                data-request-badge
+                aria-hidden="true"
+                hidden
+              ></span></a
+            ><a
+              class="mobile-profile"
+              href="dashboard.html"
+              data-social-link
+              aria-label="Ouvrir mon profil"
+              ><span data-user-avatar></span></a
+            ><button
+              class="icon-button"
+              type="button"
+              data-theme-toggle
+              aria-label="Activer le mode clair"
+            ></button>
+          </div>
+        </header>
+        <div id="social-demo" class="demo-banner" hidden>
+          <span data-icon="info" aria-hidden="true"></span
+          ><span>Aperçu visuel · profils et publications fictifs.</span
+          ><a href="login.html">Se connecter</a>
         </div>
-        <div>
-            <label for="filter">Filtre (images uniquement)</label><br />
-            <select id="filter" name="filter">
-                <option value="">Aucun</option>
-                <option value="grayscale">Noir et blanc</option>
-                <option value="sepia">Sépia</option>
-            </select>
+        <p id="app-loading" class="loading-state" role="status">
+          Chargement de ton univers…
+        </p>
+        <section id="app-error" class="state-panel" hidden>
+          <h1>Un instant…</h1>
+          <p id="app-error-text" role="status"></p>
+          <button class="button button-primary" type="button" data-reload>
+            Réessayer
+          </button>
+        </section>
+        <div id="social-content" hidden>
+          <div class="feed-layout">
+            <div class="feed-column">
+              <div class="feed-title">
+                <div>
+                  <p class="eyebrow">PARTAGE. CONNECTE. VIS PLUS.</p>
+                  <h1 id="feed-heading">Ton fil, tes moments.</h1>
+                  <p class="muted">Un peu de toi. Beaucoup de liens.</p>
+                </div>
+                <button
+                  class="icon-button"
+                  id="refresh-feed"
+                  type="button"
+                  aria-label="Actualiser les publications"
+                >
+                  <span data-icon="refresh" aria-hidden="true"></span>
+                </button>
+              </div>
+              <section
+                class="stories-strip"
+                aria-labelledby="story-strip-title"
+              >
+                <a href="stories.html" data-social-link class="your-story"
+                  ><span class="story-ring"
+                    ><span data-user-avatar></span><b>+</b></span
+                  ><span>Ta story</span></a
+                >
+                <div class="stories-strip-copy">
+                  <h2 id="story-strip-title">Les petits instants, en grand.</h2>
+                  <p>Découvre l’interface des stories.</p>
+                  <a href="stories.html" data-social-link
+                    >Voir l’aperçu
+                    <span data-icon="arrow" aria-hidden="true"></span
+                  ></a>
+                </div>
+                <span class="pill">Bientôt</span>
+              </section>
+              <a href="create.html" data-social-link class="quick-compose"
+                ><span data-user-avatar></span
+                ><span
+                  >Qu’est-ce qui t’inspire aujourd’hui ?<small
+                    >Une photo, une vidéo, quelques mots…</small
+                  ></span
+                ><span class="compose-plus"
+                  ><span data-icon="plus" aria-hidden="true"></span></span
+              ></a>
+              <div class="feed-toolbar">
+                <div class="feed-tabs" role="group" aria-label="Filtrer le fil">
+                  <button type="button" data-feed-tab="all" aria-pressed="true">
+                    Pour toi</button
+                  ><button
+                    type="button"
+                    data-feed-tab="friends"
+                    aria-pressed="false"
+                  >
+                    Amis
+                  </button>
+                </div>
+                <label class="feed-search"
+                  ><span data-icon="search" aria-hidden="true"></span
+                  ><input
+                    id="feed-search"
+                    type="search"
+                    placeholder="Rechercher dans le fil"
+                    aria-label="Rechercher un pseudo, une légende ou un hashtag"
+                /></label>
+              </div>
+              <p
+                id="feed-error"
+                class="form-message"
+                tabindex="-1"
+                role="status"
+                hidden
+              ></p>
+              <p id="feed-loading" class="muted loading-state" role="status">
+                On prépare ton fil…
+              </p>
+              <div id="feed-posts" class="feed-posts"></div>
+              <section id="feed-empty" class="empty-state" hidden>
+                <span class="empty-icon"
+                  ><span data-icon="image" aria-hidden="true"></span
+                ></span>
+                <h2 id="empty-heading">Le premier moment t’appartient.</h2>
+                <p id="empty-copy">
+                  Ton fil attend sa première histoire. Partage une photo, une
+                  vidéo ou quelques mots.
+                </p>
+                <a
+                  class="button button-primary"
+                  href="create.html"
+                  data-social-link
+                  >Créer une publication
+                  <span data-icon="arrow" aria-hidden="true"></span
+                ></a>
+              </section>
+              <button
+                class="button button-secondary load-more"
+                id="load-more"
+                type="button"
+                hidden
+              >
+                Voir plus de publications
+              </button>
+            </div>
+            <aside class="feed-aside">
+              <a class="aside-account" href="dashboard.html" data-social-link
+                ><span data-user-avatar></span>
+                <div>
+                  <strong data-username></strong
+                  ><small
+                    >Voir mon profil
+                    <span data-icon="arrow" aria-hidden="true"></span
+                  ></small></div
+              ></a>
+              <div class="inspiration-card">
+                <img
+                  src="assets/images/alpine-sunset.png"
+                  alt="Un coucher de soleil sur un lac de montagne"
+                />
+                <div>
+                  <span class="eyebrow">À TON IMAGE.</span>
+                  <h2>Chaque regard<br />raconte une histoire.</h2>
+                  <p>Ajoute tes couleurs.<br />Partage ton prochain moment.</p>
+                  <a
+                    class="button button-primary"
+                    href="create.html"
+                    data-social-link
+                    >À toi de créer
+                    <span data-icon="plus" aria-hidden="true"></span
+                  ></a>
+                </div>
+              </div>
+              <section class="aside-section">
+                <h2>Dans ton fil</h2>
+                <p>
+                  <strong id="visible-count">—</strong> publications accessibles
+                </p>
+                <p class="small muted">
+                  Les publications publiques et celles partagées avec toi.
+                </p>
+              </section>
+              <section class="aside-section" id="hashtag-section" hidden>
+                <h2>Au fil des mots</h2>
+                <div id="feed-hashtags" class="hashtags"></div>
+              </section>
+              <p class="aside-signature">Simple. Moderne. Différent.</p>
+            </aside>
+          </div>
         </div>
-        <div>
-            <label for="visibility">Visibilité</label><br />
-            <select id="visibility" name="visibility">
-                <option value="public">Public</option>
-                <option value="friends">Amis uniquement</option>
-            </select>
-        </div>
-        <button type="submit" id="submit-btn">Publier</button>
-    </form>
-
-    <p id="form-message" style="color: red;"></p>
-
-    <h2>Posts</h2>
-    <div id="posts">Chargement...</div>
-
-    <script src="/assets/js/common.js"></script>
-    <script src="/assets/js/reporting.js"></script>
-    <script>
-        const form = document.getElementById('post-form');
-        const formMessage = document.getElementById('form-message');
-        const submitBtn = document.getElementById('submit-btn');
-        const postsEl = document.getElementById('posts');
-
-        let viewerId;
-        const VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov', '.mkv'];
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        function isVideoUrl(url) {
-            return VIDEO_EXTENSIONS.some((ext) => url.toLowerCase().endsWith(ext));
-        }
-
-        function renderPost(post) {
-            const date = new Date(post.createdAt).toLocaleString('fr-FR');
-            const badge = post.visibility === 'FRIENDS' ? '👥 Amis' : '🌍 Public';
-
-            let html = '<article class="mod-card">';
-            html += '<a href="/profile.html?id=' + post.author.id + '"><strong>' + escapeHtml(post.author.username) + '</strong></a>';
-            html += ' <span>(' + badge + ')</span>';
-            html += ' — <small>' + date + '</small>';
-            html += '<p>' + escapeHtml(post.content) + '</p>';
-
-            if (post.mediaUrl) {
-                if (isVideoUrl(post.mediaUrl)) {
-                    html +=
-                        '<video src="' + escapeHtml(post.mediaUrl).replaceAll('"', '&quot;') + '" controls style="max-width: 300px; display:block;"></video>';
-                } else {
-                    html += '<img src="' + escapeHtml(post.mediaUrl).replaceAll('"', '&quot;') + '" alt="media" style="max-width: 300px; display:block;" />';
-                }
-            }
-
-            html += '<div class="mod-actions"><button data-report-type="POST" data-report-id="' + post.id + '">Signaler la publication</button>';
-            html += '<button data-report-type="USER" data-report-id="' + post.author.id + '">Signaler cet utilisateur</button>';
-            if (post.author.id === viewerId) html += '<button data-id="' + post.id + '" class="delete-btn">Supprimer</button>';
-            html += '</div><details class="mod-comments"><summary data-comments="' + post.id + '">Commentaires</summary><div id="comments-' + post.id + '"></div><form data-comment-form="' + post.id + '"><label>Ajouter un commentaire<textarea name="content" required maxlength="2000" rows="2"></textarea></label><button type="submit">Commenter</button><p role="status"></p></form></details></article>';
-
-            return html;
-        }
-
-        async function loadFeed() {
-            try {
-                if (!viewerId) viewerId = (await Vistagram.api('/api/auth/me')).user.id;
-                const response = await fetch('/api/posts', { credentials: 'include' });
-
-                if (response.status === 401) {
-                    window.location.href = '/login.html';
-                    return;
-                }
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    postsEl.textContent = (data.errors || ['Erreur inconnue.']).join(' ');
-                    return;
-                }
-
-                if (data.posts.length === 0) {
-                    postsEl.textContent = 'Aucun post à afficher pour le moment.';
-                    return;
-                }
-
-                postsEl.innerHTML = data.posts.map(renderPost).join('');
-
-                document.querySelectorAll('.delete-btn').forEach((btn) => {
-                    btn.addEventListener('click', async () => {
-                        if (!confirm('Supprimer ta publication ?')) return;
-                        try {
-                            await Vistagram.api('/api/posts/' + btn.dataset.id, { method: 'DELETE' });
-                            await loadFeed();
-                        } catch (error) { formMessage.textContent = error.message; }
-                    });
-                });
-            } catch (err) {
-                postsEl.textContent = 'Impossible de contacter le serveur.';
-            }
-        }
-
-        // Envoie le fichier au module media (Sharp fait la retouche pour les images ;
-        // les vidéos sont enregistrées telles quelles) et renvoie l'URL générée.
-        async function uploadMediaFile(file, filter) {
-            const formData = new FormData();
-            formData.append('file', file);
-            if (filter) {
-                formData.append('filter', filter);
-            }
-
-            const response = await fetch('/api/media/uploads', {
-                method: 'POST',
-                credentials: 'include',
-                body: formData,
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error((data.errors || ["Échec de l'upload du média."]).join(' '));
-            }
-
-            return data.mediaUrl;
-        }
-
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            formMessage.textContent = '';
-            submitBtn.disabled = true;
-
-            try {
-                const fileInput = document.getElementById('mediaFile');
-                const file = fileInput.files[0];
-                let mediaUrl;
-
-                if (file) {
-                    formMessage.textContent = 'Envoi du média en cours...';
-                    mediaUrl = await uploadMediaFile(file, document.getElementById('filter').value);
-                }
-
-                const payload = {
-                    content: document.getElementById('content').value,
-                    mediaUrl,
-                    visibility: document.getElementById('visibility').value,
-                };
-
-                const response = await fetch('/api/posts', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify(payload),
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    formMessage.textContent = (data.errors || ['Erreur inconnue.']).join(' ');
-                    return;
-                }
-
-                formMessage.textContent = '';
-                form.reset();
-                loadFeed();
-            } catch (err) {
-                formMessage.textContent = err.message || 'Impossible de contacter le serveur.';
-            } finally {
-                submitBtn.disabled = false;
-            }
-        });
-
-        postsEl.addEventListener('click', event => {
-            const summary = event.target.closest('[data-comments]');
-            if (summary) loadComments(summary.dataset.comments);
-        });
-        async function loadComments(postId) {
-            const box = document.getElementById('comments-' + postId);
-            try {
-                const data = await Vistagram.api('/api/posts/' + postId + '/comments');
-                box.replaceChildren();
-                if (!data.comments.length) box.textContent = 'Aucun commentaire.';
-                for (const comment of data.comments) {
-                    const row = document.createElement('div');
-                    const text = document.createElement('p');
-                    text.textContent = comment.user.username + ' : ' + comment.content;
-                    const report = document.createElement('button');
-                    report.type = 'button'; report.textContent = 'Signaler le commentaire';
-                    report.dataset.reportType = 'COMMENT'; report.dataset.reportId = comment.id;
-                    row.append(text, report); box.append(row);
-                }
-            } catch (error) { box.textContent = error.message; }
-        }
-        postsEl.addEventListener('submit', async event => {
-            const commentForm = event.target.closest('[data-comment-form]');
-            if (!commentForm) return;
-            event.preventDefault();
-            const button = commentForm.querySelector('button');
-            if (button.disabled) return;
-            button.disabled = true;
-            const feedback = commentForm.querySelector('[role="status"]');
-            try {
-                await Vistagram.api('/api/posts/' + commentForm.dataset.commentForm + '/comments', {
-                    method: 'POST', body: JSON.stringify({ content: commentForm.elements.content.value }),
-                });
-                commentForm.reset(); feedback.textContent = 'Commentaire ajouté.';
-                await loadComments(commentForm.dataset.commentForm);
-            } catch (error) { feedback.textContent = error.message; }
-            finally { button.disabled = false; }
-        });
-        loadFeed();
-    </script>
-</main></body>
+        <footer class="social-footer">
+          Vistagram · Des moments qui comptent.<span
+            >Ton regard. Ton univers.</span
+          >
+        </footer>
+        <noscript
+          ><p class="form-message">
+            Active JavaScript pour utiliser Vistagram.
+          </p></noscript
+        >
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <dialog
+      id="confirm-delete"
+      class="small-dialog"
+      aria-labelledby="delete-title"
+    >
+      <h2 id="delete-title">Supprimer ce moment ?</h2>
+      <p>Cette publication sera retirée de ton profil et du fil d’actualité.</p>
+      <p class="form-message" role="status" tabindex="-1" hidden></p>
+      <div class="dialog-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          data-cancel-delete
+        >
+          Garder</button
+        ><button class="button button-danger" type="button" data-confirm-delete>
+          Supprimer
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="share-dialog"
+      class="small-dialog"
+      aria-labelledby="share-title"
+    >
+      <h2 id="share-title">Lien de la publication</h2>
+      <p>Copie ce lien. L’accès reste limité à l’audience de la publication.</p>
+      <input aria-label="Lien à copier" readonly /><button
+        class="button button-secondary"
+        type="button"
+        data-close-dialog
+      >
+        Fermer
+      </button>
+    </dialog>
+  </body>
 </html>
