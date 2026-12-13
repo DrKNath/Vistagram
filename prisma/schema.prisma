@@ -50,6 +50,7 @@ model Post {
     comments Comment[]
     likes    Like[]
     reports  Report[]
+    hashtags PostHashtag[]
 }
 
 model Friendship {
@@ -169,4 +170,27 @@ model ModerationLog {
 
     @@index([createdAt])
     @@index([reportId])
+}
+
+// Un hashtag est stocké une seule fois, normalisé (minuscules, sans « # »).
+model Hashtag {
+    id        Int      @id @default(autoincrement())
+    name      String   @unique
+    createdAt DateTime @default(now())
+
+    posts PostHashtag[]
+}
+
+// Table de liaison Post <-> Hashtag. createdAt sert au calcul des tendances.
+model PostHashtag {
+    postId    Int
+    hashtagId Int
+    createdAt DateTime @default(now())
+
+    post    Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+    hashtag Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+    @@id([postId, hashtagId])
+    @@index([hashtagId, createdAt])
+    @@index([createdAt])
 }
