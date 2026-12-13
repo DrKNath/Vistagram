@@ -27,8 +27,7 @@ Cette commande applique le schéma Prisma à la base SQLite définie par `DATABA
 ## 4. Lancer l'application
 
 ```bash
-npm run build
 npm start
 ```
 
-`npm start` exécute la version compilée (`dist/server.js`), d'où l'étape `npm run build` au préalable. L'application est alors disponible sur le port défini par `PORT` dans `.env`.
+L'application est alors disponible sur le port défini par `PORT` dans `.env`.
