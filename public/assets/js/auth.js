@@ -48,7 +48,7 @@
       await Vistagram.api(`/api/auth/${register ? 'register' : 'login'}`, {
         method: 'POST', body: JSON.stringify(payload),
       });
-      location.href = 'dashboard.html';
+      location.href = 'feed.html';
     } catch (error) {
       Vistagram.message(messageEl, !register && error.status === 401
         ? 'Adresse e-mail ou mot de passe incorrect.' : error.message);

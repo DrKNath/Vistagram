@@ -1,46 +1,40 @@
 <!doctype html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8" />
-    <title>Tableau de bord — Vistagram</title>
-</head>
-<body>
-    <!-- Page temporaire : le design sera fait par un autre membre de l'équipe -->
-    <h1>Tableau de bord</h1>
-    <div id="content">Chargement...</div>
-    <p><a href="/feed.html">Voir le fil d'actualité</a></p>
-    <button id="logout-btn" style="display:none;">Se déconnecter</button>
-
-    <script>
-        const contentEl = document.getElementById('content');
-        const logoutBtn = document.getElementById('logout-btn');
-
-        async function loadUser() {
-            try {
-                const response = await fetch('/api/auth/me', { credentials: 'include' });
-
-                if (!response.ok) {
-                    window.location.href = '/login.html';
-                    return;
-                }
-
-                const data = await response.json();
-                const user = data.user;
-
-                contentEl.innerHTML =
-                    '<p>Connecté en tant que <strong>' + user.username + '</strong> (' + user.email + ')</p>';
-                logoutBtn.style.display = 'inline-block';
-            } catch (err) {
-                contentEl.textContent = "Impossible de contacter le serveur.";
-            }
-        }
-
-        logoutBtn.addEventListener('click', async () => {
-            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
-            window.location.href = '/login.html';
-        });
-
-        loadUser();
-    </script>
-</body>
-</html>
+<html lang="fr" data-theme="dark">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mon profil — Vistagram</title>
+<link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/social.css"><link rel="stylesheet" href="assets/css/connections.css">
+<script src="assets/js/common.js" defer></script><script src="assets/js/social.js" defer></script><script src="assets/js/connections.js" defer></script><script src="assets/js/profile.js" defer></script></head>
+<body class="social-page" data-social data-page="profile"><a class="skip-link" href="#main">Aller au contenu</a>
+<div class="social-layout">
+<aside class="social-sidebar">
+<a class="brand" href="feed.html" data-social-link aria-label="Vistagram, accueil"><img src="assets/images/logo.svg" alt="" width="38" height="38"><span><span class="brand-word">Vistagram</span><span class="brand-subtitle">Des moments qui comptent.</span></span></a>
+<div class="social-nav-label">TON UNIVERS</div>
+<nav class="social-nav" aria-label="Navigation principale">
+<a href="feed.html" data-social-link data-nav="feed" aria-label="Accueil"><span data-icon="home" aria-hidden="true"></span><span>Accueil</span></a>
+<a href="feed.html?view=explore" data-social-link data-nav="explore" aria-label="Explorer"><span data-icon="compass" aria-hidden="true"></span><span>Explorer</span></a>
+<a href="friends.html" data-social-link data-nav="friends" aria-label="Amis"><span data-icon="users" aria-hidden="true"></span><span>Amis</span></a>
+<a href="stories.html" data-social-link data-nav="stories" aria-label="Stories"><span data-icon="play" aria-hidden="true"></span><span>Stories</span><small>Aperçu</small></a>
+<a href="create.html" data-social-link data-nav="create" aria-label="Créer une publication"><span data-icon="plus" aria-hidden="true"></span><span>Créer une publication</span></a>
+<button type="button" disabled title="La messagerie arrive prochainement"><span data-icon="chat" aria-hidden="true"></span><span>Messages</span><small>Bientôt</small></button>
+</nav>
+<a class="button button-primary sidebar-publish" href="create.html" data-social-link><span data-icon="plus" aria-hidden="true"></span>Partager un moment</a>
+<div class="social-sidebar-bottom"><div class="sidebar-message"><img src="assets/images/logo.svg" alt="" width="29" height="29"><strong>Fais place à ton univers.</strong><p>Ton regard, tes couleurs,<br>les moments qui comptent.</p></div>
+<a class="profile-shortcut" href="dashboard.html" data-social-link data-nav="profile" aria-label="Ouvrir mon profil et mes informations"><span data-user-avatar></span><span class="shortcut-name"><strong data-username>Mon profil</strong><small>Mon profil et mes infos</small></span><span data-icon="chevron" aria-hidden="true"></span></a></div>
+</aside>
+<main id="main" class="social-main">
+<header class="social-topbar"><div class="breadcrumb"><span>Mon univers</span><span data-icon="chevron" aria-hidden="true"></span><strong id="page-name">Mon profil</strong></div><div class="topbar-actions"><a class="icon-button notification-bell" href="notifications.html" data-social-link data-nav="notifications" aria-label="Notifications, demandes d’amis" title="Demandes d’amis"><span data-icon="bell" aria-hidden="true"></span><span class="notification-badge" data-request-badge aria-hidden="true" hidden></span></a><a class="mobile-profile" href="dashboard.html" data-social-link aria-label="Ouvrir mon profil"><span data-user-avatar></span></a><button class="icon-button" type="button" data-theme-toggle aria-label="Activer le mode clair"></button></div></header>
+<div id="social-demo" class="demo-banner" hidden><span data-icon="info" aria-hidden="true"></span><span>Aperçu visuel · profils et publications fictifs.</span><a href="login.html">Se connecter</a></div>
+<p id="app-loading" class="loading-state" role="status">Chargement de ton univers…</p>
+<section id="app-error" class="state-panel" hidden><h1>Un instant…</h1><p id="app-error-text" role="status"></p><button class="button button-primary" type="button" data-reload>Réessayer</button></section>
+<div id="social-content" hidden>
+<section class="social-profile"><div class="profile-banner"><img src="assets/images/alpine-sunset.png" alt=""><span>Ton regard. Ton univers.</span></div><div class="profile-overview"><span data-user-avatar="avatar profile-avatar"></span><div class="profile-summary"><h1 data-username></h1><p data-handle class="muted"></p><p id="profile-bio"></p><div class="profile-counts"><span><strong id="my-post-count">—</strong> publications</span><a href="friends.html" data-social-link><strong id="my-friend-count">—</strong> amis</a></div></div><div class="profile-actions"><a class="button button-secondary button-small" id="view-friends" href="friends.html" data-social-link><span data-icon="users" aria-hidden="true"></span>Voir mes amis</a><button class="button button-secondary button-small" type="button" id="edit-profile-btn"><span data-icon="edit" aria-hidden="true"></span>Modifier mon profil</button></div></div></section>
+<div class="profile-tabs" role="tablist" aria-label="Sections du profil"><button type="button" id="tab-posts" role="tab" aria-selected="true" aria-controls="profile-posts-panel" data-profile-tab="posts"><span data-icon="grid" aria-hidden="true"></span>Mes publications</button><button type="button" id="tab-info" role="tab" aria-selected="false" aria-controls="profile-info-panel" data-profile-tab="info" tabindex="-1"><span data-icon="user" aria-hidden="true"></span>Mes informations</button></div>
+<section id="profile-posts-panel" role="tabpanel" aria-labelledby="tab-posts"><p id="profile-posts-error" class="form-message" role="status" tabindex="-1" hidden></p><div id="my-posts" class="profile-grid"></div><div id="my-posts-empty" class="empty-state" hidden><span class="empty-icon"><span data-icon="image" aria-hidden="true"></span></span><h2>Ton histoire commence ici.</h2><p>Retrouve ici les moments que tu publies.</p><a class="button button-primary" href="create.html" data-social-link>Partager mon premier moment <span data-icon="plus" aria-hidden="true"></span></a></div></section>
+<section id="profile-info-panel" role="tabpanel" aria-labelledby="tab-info" hidden><div class="dashboard-columns"><div class="column-stack"><section class="panel" id="mes-informations"><div class="panel-heading"><h2>Mes informations</h2><span data-icon="user" aria-hidden="true"></span></div><dl class="account-data" id="account-data"><div class="data-row"><dt>Nom d’utilisateur</dt><dd data-username></dd></div><div class="data-row"><dt>Adresse e-mail</dt><dd id="account-email"></dd></div><div class="data-row"><dt>Bio</dt><dd class="bio-text" id="account-bio"></dd></div><div class="data-row"><dt>Membre depuis</dt><dd id="account-created"></dd></div><div class="data-row"><dt>Type de compte</dt><dd id="account-role"></dd></div><div class="data-row"><dt>Identifiant</dt><dd id="account-id"></dd></div></dl><form id="profile-form" class="profile-form" hidden><div class="field"><label for="edit-username">Nom d’utilisateur</label><input type="text" id="edit-username" minlength="3" required autocomplete="username"></div><div class="field"><label for="edit-bio">Bio</label><textarea id="edit-bio" rows="4"></textarea></div><div class="form-actions"><button class="button button-primary" type="submit">Enregistrer <span data-icon="check" aria-hidden="true"></span></button><button class="button button-secondary" id="cancel-edit-btn" type="button">Annuler</button></div></form><p id="profile-message" class="form-message" role="status" tabindex="-1" hidden></p></section></div><div class="column-stack"><section class="panel"><div class="panel-heading"><h2>Ma connexion</h2><span data-icon="lock" aria-hidden="true"></span></div><div class="security-status"><span class="tag-icon"><span data-icon="shield" aria-hidden="true"></span></span><div><strong id="session-label">Session active</strong><p>Ton espace personnel.</p></div></div><div class="security-footer"><button class="button button-secondary" id="logout-btn" type="button"><span data-icon="logout" aria-hidden="true"></span>Se déconnecter</button></div><p id="logout-message" class="form-message" role="status" tabindex="-1" hidden></p></section><section class="panel" id="apparence"><div class="panel-heading"><h2>À chacun son ambiance.</h2><span data-icon="moon" aria-hidden="true"></span></div><div class="theme-options" role="group" aria-label="Choisir le thème"><button class="theme-option" type="button" data-set-theme="dark" aria-pressed="true"><span class="theme-preview" aria-hidden="true"><i></i><b></b></span><span>Mode sombre <span data-icon="check" aria-hidden="true"></span></span></button><button class="theme-option" type="button" data-set-theme="light" aria-pressed="false"><span class="theme-preview theme-preview-light" aria-hidden="true"><i></i><b></b></span><span>Mode clair <span data-icon="check" aria-hidden="true"></span></span></button></div></section></div></div></section></div>
+<footer class="social-footer">Vistagram · Des moments qui comptent.<span>Ton regard. Ton univers.</span></footer>
+<noscript><p class="form-message">Active JavaScript pour utiliser Vistagram.</p></noscript>
+</main></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="confirm-delete" class="small-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Supprimer ce moment ?</h2><p>Cette publication sera retirée de ton profil et du fil d’actualité.</p><p class="form-message" role="status" tabindex="-1" hidden></p><div class="dialog-actions"><button class="button button-secondary" type="button" data-cancel-delete>Garder</button><button class="button button-danger" type="button" data-confirm-delete>Supprimer</button></div></dialog>
+<dialog id="share-dialog" class="small-dialog" aria-labelledby="share-title"><h2 id="share-title">Lien de la publication</h2><p>Copie ce lien. L’accès reste limité à l’audience de la publication.</p><input aria-label="Lien à copier" readonly><button class="button button-secondary" type="button" data-close-dialog>Fermer</button></dialog>
+</body></html>
