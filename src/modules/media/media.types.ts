@@ -10,4 +10,6 @@ export type MediaProcessingOptions = {
     height?: number;
     filter?: 'grayscale' | 'sepia' | string;
     blur?: number;
+    rotate?: 0 | 90 | 180 | 270;
+    modulate?: number; // luminosité, entre 0.5 et 2 (1 = inchangée)
 };

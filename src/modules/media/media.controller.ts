@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { MediaService } from './media.service.js';
+import { MediaService, parseBrightness, parseRotate } from './media.service.js';
 import path from 'path';
 import fs from 'fs/promises';
 
@@ -51,12 +51,24 @@ export async function uploadMedia(req: Request, res: Response) {
             });
         }
 
+        // Rotation et luminosité : valeurs validées et bornées côté serveur
+        const rotate = parseRotate(req.body.rotate);
+        const modulate = parseBrightness(req.body.modulate);
+        const errors: string[] = [];
+        if (rotate === null) errors.push('Rotation invalide (0, 90, 180 ou 270 uniquement).');
+        if (modulate === null) errors.push('Luminosité invalide (nombre entre 0,5 et 2).');
+        if (errors.length > 0) {
+            return res.status(400).json({ status: 'ERROR', errors });
+        }
+
         // Extraction des options depuis le form-data
         const options = {
             width: req.body.width ? parseInt(req.body.width) : undefined,
             height: req.body.height ? parseInt(req.body.height) : undefined,
             filter: req.body.filter,
             blur: req.body.blur ? parseFloat(req.body.blur) : undefined,
+            rotate: rotate ?? undefined,
+            modulate: modulate ?? undefined,
         };
 
         // Traitement de l'image
