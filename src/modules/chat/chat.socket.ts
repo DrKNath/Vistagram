@@ -49,17 +49,37 @@ export function registerChatSocket(io: Server): void {
     // fusion, en relisant l'utilisateur en base ici comme le fait
     // `requireAuth`, et idéalement en déconnectant ses sockets ouverts au
     // moment du bannissement (room `user:<id>`).
-    io.use((socket, next) => {
+
+    // Même contrôle que requireAuth : jeton valide, compte existant,
+    // non banni, et session non révoquée (authVersion).
+    io.use(async (socket, next) => {
         const token = extractToken(socket);
         if (!token) {
             return next(new Error('Non authentifié.'));
         }
+
+        let payload;
         try {
-            const payload = verifyToken(token);
-            socket.data.userId = payload.userId;
+            payload = verifyToken(token);
+        } catch {
+            return next(new Error('Session invalide ou expirée.'));
+        }
+
+        try {
+            const user = await prisma.user.findUnique({ where: { id: payload.userId } });
+            if (!user) {
+                return next(new Error('Non authentifié.'));
+            }
+            if (user.isBanned) {
+                return next(new Error('Ce compte est banni.'));
+            }
+            if ((payload.authVersion ?? 0) !== user.authVersion) {
+                return next(new Error('Session révoquée. Reconnecte-toi.'));
+            }
+            socket.data.userId = user.id;
             next();
         } catch {
-            next(new Error('Session invalide ou expirée.'));
+            next(new Error('Erreur serveur.'));
         }
     });
 
