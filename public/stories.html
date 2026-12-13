@@ -1,39 +1,328 @@
 <!doctype html>
 <html lang="fr" data-theme="dark">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stories — Vistagram</title>
-<link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><script src="assets/js/theme.js"></script>
-<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/social.css"><link rel="stylesheet" href="assets/css/connections.css">
-<script src="assets/js/common.js" defer></script><script src="assets/js/social.js" defer></script><script src="assets/js/connections.js" defer></script><script src="assets/js/stories.js" defer></script></head>
-<body class="social-page" data-social data-page="stories"><a class="skip-link" href="#main">Aller au contenu</a>
-<div class="social-layout">
-<aside class="social-sidebar">
-<a class="brand" href="feed.html" data-social-link aria-label="Vistagram, accueil"><img src="assets/images/logo.svg" alt="" width="38" height="38"><span><span class="brand-word">Vistagram</span><span class="brand-subtitle">Des moments qui comptent.</span></span></a>
-<div class="social-nav-label">TON UNIVERS</div>
-<nav class="social-nav" aria-label="Navigation principale">
-<a href="feed.html" data-social-link data-nav="feed" aria-label="Accueil"><span data-icon="home" aria-hidden="true"></span><span>Accueil</span></a>
-<a href="feed.html?view=explore" data-social-link data-nav="explore" aria-label="Explorer"><span data-icon="compass" aria-hidden="true"></span><span>Explorer</span></a>
-<a href="friends.html" data-social-link data-nav="friends" aria-label="Amis"><span data-icon="users" aria-hidden="true"></span><span>Amis</span></a>
-<a href="stories.html" data-social-link data-nav="stories" aria-label="Stories"><span data-icon="play" aria-hidden="true"></span><span>Stories</span><small>Aperçu</small></a>
-<a href="create.html" data-social-link data-nav="create" aria-label="Créer une publication"><span data-icon="plus" aria-hidden="true"></span><span>Créer une publication</span></a>
-<button type="button" disabled title="La messagerie arrive prochainement"><span data-icon="chat" aria-hidden="true"></span><span>Messages</span><small>Bientôt</small></button>
-</nav>
-<a class="button button-primary sidebar-publish" href="create.html" data-social-link><span data-icon="plus" aria-hidden="true"></span>Partager un moment</a>
-<div class="social-sidebar-bottom"><div class="sidebar-message"><img src="assets/images/logo.svg" alt="" width="29" height="29"><strong>Fais place à ton univers.</strong><p>Ton regard, tes couleurs,<br>les moments qui comptent.</p></div>
-<a class="profile-shortcut" href="dashboard.html" data-social-link data-nav="profile" aria-label="Ouvrir mon profil et mes informations"><span data-user-avatar></span><span class="shortcut-name"><strong data-username>Mon profil</strong><small>Mon profil et mes infos</small></span><span data-icon="chevron" aria-hidden="true"></span></a></div>
-</aside>
-<main id="main" class="social-main">
-<header class="social-topbar"><div class="breadcrumb"><span>Mon univers</span><span data-icon="chevron" aria-hidden="true"></span><strong id="page-name">Stories</strong></div><div class="topbar-actions"><a class="icon-button notification-bell" href="notifications.html" data-social-link data-nav="notifications" aria-label="Notifications, demandes d’amis" title="Demandes d’amis"><span data-icon="bell" aria-hidden="true"></span><span class="notification-badge" data-request-badge aria-hidden="true" hidden></span></a><a class="mobile-profile" href="dashboard.html" data-social-link aria-label="Ouvrir mon profil"><span data-user-avatar></span></a><button class="icon-button" type="button" data-theme-toggle aria-label="Activer le mode clair"></button></div></header>
-<div id="social-demo" class="demo-banner" hidden><span data-icon="info" aria-hidden="true"></span><span>Aperçu visuel · profils et publications fictifs.</span><a href="login.html">Se connecter</a></div>
-<p id="app-loading" class="loading-state" role="status">Chargement de ton univers…</p>
-<section id="app-error" class="state-panel" hidden><h1>Un instant…</h1><p id="app-error-text" role="status"></p><button class="button button-primary" type="button" data-reload>Réessayer</button></section>
-<div id="social-content" hidden>
-<div class="page-intro"><div><p class="eyebrow">LES PETITS INSTANTS, EN GRAND.</p><h1>La vie, sur le moment.</h1><p class="muted">Découvre l’allure de tes futures stories.</p></div><span class="pill">Aperçu de l’interface</span></div>
-<section class="stories-showcase"><div class="story-poster"><img src="assets/images/alpine-sunset.png" alt="Un lac de montagne au coucher du soleil"><div class="story-poster-top"><img src="assets/images/logo.svg" alt="" width="30" height="30"><span>Vistagram<small>Un instant à partager</small></span><span class="pill">Démo</span></div><div class="story-poster-copy"><p>ET SI ON PRENAIT LE TEMPS ?</p><h2>Juste ici.<br>Juste maintenant.</h2><button type="button" class="button button-primary" id="open-story">Voir l’aperçu <span data-icon="play" aria-hidden="true"></span></button></div></div><div class="stories-description"><span class="empty-icon"><span data-icon="play" aria-hidden="true"></span></span><h2>Un moment.<br>Tout un univers.</h2><p>Une image plein écran, quelques secondes d’attention, et le quotidien qui prend une autre dimension.</p><div class="story-status"><span class="dot"></span><div><strong>Les stories arrivent bientôt.</strong><p>Tu peux tester l’interface avec une photo. Elle restera uniquement dans cet aperçu ; aucune story ne sera publiée.</p></div></div><label class="button button-secondary" for="story-file">Essayer avec ma photo <span data-icon="image" aria-hidden="true"></span></label><input class="visually-hidden" id="story-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><p id="story-error" class="form-message" role="status" tabindex="-1" hidden></p><a class="text-link" href="create.html" data-social-link>Publier un vrai post <span data-icon="arrow" aria-hidden="true"></span></a></div></section>
-<dialog class="story-dialog" id="story-viewer" aria-labelledby="story-viewer-title"><div class="story-viewer-frame"><img id="story-viewer-image" src="assets/images/alpine-sunset.png" alt="Photo affichée en aperçu de story"><div class="story-viewer-top"><div class="story-progress" aria-hidden="true"></div><div><span id="story-viewer-title">Aperçu Vistagram</span><button type="button" class="icon-button" data-close-dialog aria-label="Fermer la story"><span data-icon="close" aria-hidden="true"></span></button></div></div><div class="story-viewer-bottom"><span class="pill">Aperçu local · non publié</span><p>Les petits instants font les grands souvenirs.</p></div></div></dialog></div>
-<footer class="social-footer">Vistagram · Des moments qui comptent.<span>Ton regard. Ton univers.</span></footer>
-<noscript><p class="form-message">Active JavaScript pour utiliser Vistagram.</p></noscript>
-</main></div>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<dialog id="confirm-delete" class="small-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Supprimer ce moment ?</h2><p>Cette publication sera retirée de ton profil et du fil d’actualité.</p><p class="form-message" role="status" tabindex="-1" hidden></p><div class="dialog-actions"><button class="button button-secondary" type="button" data-cancel-delete>Garder</button><button class="button button-danger" type="button" data-confirm-delete>Supprimer</button></div></dialog>
-<dialog id="share-dialog" class="small-dialog" aria-labelledby="share-title"><h2 id="share-title">Lien de la publication</h2><p>Copie ce lien. L’accès reste limité à l’audience de la publication.</p><input aria-label="Lien à copier" readonly><button class="button button-secondary" type="button" data-close-dialog>Fermer</button></dialog>
-</body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stories — Vistagram</title>
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml" />
+    <script src="assets/js/theme.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/social.css" />
+    <link rel="stylesheet" href="assets/css/connections.css" />
+    <script src="assets/js/common.js" defer></script>
+    <script src="assets/js/social.js" defer></script>
+    <script src="assets/js/connections.js" defer></script>
+    <script src="assets/js/stories.js" defer></script>
+  </head>
+  <body class="social-page" data-social data-page="stories">
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div class="social-layout">
+      <aside class="social-sidebar">
+        <a
+          class="brand"
+          href="feed.html"
+          data-social-link
+          aria-label="Vistagram, accueil"
+          ><img
+            src="assets/images/logo.svg"
+            alt=""
+            width="38"
+            height="38"
+          /><span
+            ><span class="brand-word">Vistagram</span
+            ><span class="brand-subtitle">Des moments qui comptent.</span></span
+          ></a
+        >
+        <div class="social-nav-label">TON UNIVERS</div>
+        <nav class="social-nav" aria-label="Navigation principale">
+          <a
+            href="feed.html"
+            data-social-link
+            data-nav="feed"
+            aria-label="Accueil"
+            ><span data-icon="home" aria-hidden="true"></span
+            ><span>Accueil</span></a
+          >
+          <a
+            href="feed.html?view=explore"
+            data-social-link
+            data-nav="explore"
+            aria-label="Explorer"
+            ><span data-icon="compass" aria-hidden="true"></span
+            ><span>Explorer</span></a
+          >
+          <a
+            href="friends.html"
+            data-social-link
+            data-nav="friends"
+            aria-label="Amis"
+            ><span data-icon="users" aria-hidden="true"></span
+            ><span>Amis</span></a
+          >
+          <a
+            href="stories.html"
+            data-social-link
+            data-nav="stories"
+            aria-label="Stories"
+            ><span data-icon="play" aria-hidden="true"></span
+            ><span>Stories</span><small>Aperçu</small></a
+          >
+          <a
+            href="create.html"
+            data-social-link
+            data-nav="create"
+            aria-label="Créer une publication"
+            ><span data-icon="plus" aria-hidden="true"></span
+            ><span>Créer une publication</span></a
+          >
+          <button
+            type="button"
+            disabled
+            title="La messagerie arrive prochainement"
+          >
+            <span data-icon="chat" aria-hidden="true"></span
+            ><span>Messages</span><small>Bientôt</small>
+          </button>
+        </nav>
+        <a
+          class="button button-primary sidebar-publish"
+          href="create.html"
+          data-social-link
+          ><span data-icon="plus" aria-hidden="true"></span>Partager un
+          moment</a
+        >
+        <div class="social-sidebar-bottom">
+          <div class="sidebar-message">
+            <img
+              src="assets/images/logo.svg"
+              alt=""
+              width="29"
+              height="29"
+            /><strong>Fais place à ton univers.</strong>
+            <p>Ton regard, tes couleurs,<br />les moments qui comptent.</p>
+          </div>
+          <a
+            class="profile-shortcut"
+            href="dashboard.html"
+            data-social-link
+            data-nav="profile"
+            aria-label="Ouvrir mon profil et mes informations"
+            ><span data-user-avatar></span
+            ><span class="shortcut-name"
+              ><strong data-username>Mon profil</strong
+              ><small>Mon profil et mes infos</small></span
+            ><span data-icon="chevron" aria-hidden="true"></span
+          ></a>
+        </div>
+      </aside>
+      <main id="main" class="social-main">
+        <header class="social-topbar">
+          <div class="breadcrumb">
+            <span>Mon univers</span
+            ><span data-icon="chevron" aria-hidden="true"></span
+            ><strong id="page-name">Stories</strong>
+          </div>
+          <div class="topbar-actions">
+            <a
+              class="icon-button notification-bell"
+              href="notifications.html"
+              data-social-link
+              data-nav="notifications"
+              aria-label="Notifications, demandes d’amis"
+              title="Demandes d’amis"
+              ><span data-icon="bell" aria-hidden="true"></span
+              ><span
+                class="notification-badge"
+                data-request-badge
+                aria-hidden="true"
+                hidden
+              ></span></a
+            ><a
+              class="mobile-profile"
+              href="dashboard.html"
+              data-social-link
+              aria-label="Ouvrir mon profil"
+              ><span data-user-avatar></span></a
+            ><button
+              class="icon-button"
+              type="button"
+              data-theme-toggle
+              aria-label="Activer le mode clair"
+            ></button>
+          </div>
+        </header>
+        <div id="social-demo" class="demo-banner" hidden>
+          <span data-icon="info" aria-hidden="true"></span
+          ><span>Aperçu visuel · profils et publications fictifs.</span
+          ><a href="login.html">Se connecter</a>
+        </div>
+        <p id="app-loading" class="loading-state" role="status">
+          Chargement de ton univers…
+        </p>
+        <section id="app-error" class="state-panel" hidden>
+          <h1>Un instant…</h1>
+          <p id="app-error-text" role="status"></p>
+          <button class="button button-primary" type="button" data-reload>
+            Réessayer
+          </button>
+        </section>
+        <div id="social-content" hidden>
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">LES PETITS INSTANTS, EN GRAND.</p>
+              <h1>La vie, sur le moment.</h1>
+              <p class="muted">Découvre l’allure de tes futures stories.</p>
+            </div>
+            <span class="pill">Aperçu de l’interface</span>
+          </div>
+          <section class="stories-showcase">
+            <div class="story-poster">
+              <img
+                src="assets/images/alpine-sunset.png"
+                alt="Un lac de montagne au coucher du soleil"
+              />
+              <div class="story-poster-top">
+                <img
+                  src="assets/images/logo.svg"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>Vistagram<small>Un instant à partager</small></span
+                ><span class="pill">Démo</span>
+              </div>
+              <div class="story-poster-copy">
+                <p>ET SI ON PRENAIT LE TEMPS ?</p>
+                <h2>Juste ici.<br />Juste maintenant.</h2>
+                <button
+                  type="button"
+                  class="button button-primary"
+                  id="open-story"
+                >
+                  Voir l’aperçu
+                  <span data-icon="play" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+            <div class="stories-description">
+              <span class="empty-icon"
+                ><span data-icon="play" aria-hidden="true"></span
+              ></span>
+              <h2>Un moment.<br />Tout un univers.</h2>
+              <p>
+                Une image plein écran, quelques secondes d’attention, et le
+                quotidien qui prend une autre dimension.
+              </p>
+              <div class="story-status">
+                <span class="dot"></span>
+                <div>
+                  <strong>Les stories arrivent bientôt.</strong>
+                  <p>
+                    Tu peux tester l’interface avec une photo. Elle restera
+                    uniquement dans cet aperçu ; aucune story ne sera publiée.
+                  </p>
+                </div>
+              </div>
+              <label class="button button-secondary" for="story-file"
+                >Essayer avec ma photo
+                <span data-icon="image" aria-hidden="true"></span></label
+              ><input
+                class="visually-hidden"
+                id="story-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              />
+              <p
+                id="story-error"
+                class="form-message"
+                role="status"
+                tabindex="-1"
+                hidden
+              ></p>
+              <a class="text-link" href="create.html" data-social-link
+                >Publier un vrai post
+                <span data-icon="arrow" aria-hidden="true"></span
+              ></a>
+            </div>
+          </section>
+          <dialog
+            class="story-dialog"
+            id="story-viewer"
+            aria-labelledby="story-viewer-title"
+          >
+            <div class="story-viewer-frame">
+              <img
+                id="story-viewer-image"
+                src="assets/images/alpine-sunset.png"
+                alt="Photo affichée en aperçu de story"
+              />
+              <div class="story-viewer-top">
+                <div class="story-progress" aria-hidden="true"></div>
+                <div>
+                  <span id="story-viewer-title">Aperçu Vistagram</span
+                  ><button
+                    type="button"
+                    class="icon-button"
+                    data-close-dialog
+                    aria-label="Fermer la story"
+                  >
+                    <span data-icon="close" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="story-viewer-bottom">
+                <span class="pill">Aperçu local · non publié</span>
+                <p>Les petits instants font les grands souvenirs.</p>
+              </div>
+            </div>
+          </dialog>
+        </div>
+        <footer class="social-footer">
+          Vistagram · Des moments qui comptent.<span
+            >Ton regard. Ton univers.</span
+          >
+        </footer>
+        <noscript
+          ><p class="form-message">
+            Active JavaScript pour utiliser Vistagram.
+          </p></noscript
+        >
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <dialog
+      id="confirm-delete"
+      class="small-dialog"
+      aria-labelledby="delete-title"
+    >
+      <h2 id="delete-title">Supprimer ce moment ?</h2>
+      <p>Cette publication sera retirée de ton profil et du fil d’actualité.</p>
+      <p class="form-message" role="status" tabindex="-1" hidden></p>
+      <div class="dialog-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          data-cancel-delete
+        >
+          Garder</button
+        ><button class="button button-danger" type="button" data-confirm-delete>
+          Supprimer
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="share-dialog"
+      class="small-dialog"
+      aria-labelledby="share-title"
+    >
+      <h2 id="share-title">Lien de la publication</h2>
+      <p>Copie ce lien. L’accès reste limité à l’audience de la publication.</p>
+      <input aria-label="Lien à copier" readonly /><button
+        class="button button-secondary"
+        type="button"
+        data-close-dialog
+      >
+        Fermer
+      </button>
+    </dialog>
+  </body>
+</html>

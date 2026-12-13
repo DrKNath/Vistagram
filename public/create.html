@@ -1,60 +1,446 @@
 <!doctype html>
 <html lang="fr" data-theme="dark">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Créer une publication — Vistagram</title>
-<link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><script src="assets/js/theme.js"></script>
-<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/social.css"><link rel="stylesheet" href="assets/css/connections.css">
-<script src="assets/js/common.js" defer></script><script src="assets/js/social.js" defer></script><script src="assets/js/connections.js" defer></script><script src="assets/js/create.js" defer></script></head>
-<body class="social-page" data-social data-page="create"><a class="skip-link" href="#main">Aller au contenu</a>
-<div class="social-layout">
-<aside class="social-sidebar">
-<a class="brand" href="feed.html" data-social-link aria-label="Vistagram, accueil"><img src="assets/images/logo.svg" alt="" width="38" height="38"><span><span class="brand-word">Vistagram</span><span class="brand-subtitle">Des moments qui comptent.</span></span></a>
-<div class="social-nav-label">TON UNIVERS</div>
-<nav class="social-nav" aria-label="Navigation principale">
-<a href="feed.html" data-social-link data-nav="feed" aria-label="Accueil"><span data-icon="home" aria-hidden="true"></span><span>Accueil</span></a>
-<a href="feed.html?view=explore" data-social-link data-nav="explore" aria-label="Explorer"><span data-icon="compass" aria-hidden="true"></span><span>Explorer</span></a>
-<a href="friends.html" data-social-link data-nav="friends" aria-label="Amis"><span data-icon="users" aria-hidden="true"></span><span>Amis</span></a>
-<a href="stories.html" data-social-link data-nav="stories" aria-label="Stories"><span data-icon="play" aria-hidden="true"></span><span>Stories</span><small>Aperçu</small></a>
-<a href="create.html" data-social-link data-nav="create" aria-label="Créer une publication"><span data-icon="plus" aria-hidden="true"></span><span>Créer une publication</span></a>
-<button type="button" disabled title="La messagerie arrive prochainement"><span data-icon="chat" aria-hidden="true"></span><span>Messages</span><small>Bientôt</small></button>
-</nav>
-<a class="button button-primary sidebar-publish" href="create.html" data-social-link><span data-icon="plus" aria-hidden="true"></span>Partager un moment</a>
-<div class="social-sidebar-bottom"><div class="sidebar-message"><img src="assets/images/logo.svg" alt="" width="29" height="29"><strong>Fais place à ton univers.</strong><p>Ton regard, tes couleurs,<br>les moments qui comptent.</p></div>
-<a class="profile-shortcut" href="dashboard.html" data-social-link data-nav="profile" aria-label="Ouvrir mon profil et mes informations"><span data-user-avatar></span><span class="shortcut-name"><strong data-username>Mon profil</strong><small>Mon profil et mes infos</small></span><span data-icon="chevron" aria-hidden="true"></span></a></div>
-</aside>
-<main id="main" class="social-main">
-<header class="social-topbar"><div class="breadcrumb"><span>Mon univers</span><span data-icon="chevron" aria-hidden="true"></span><strong id="page-name">Créer une publication</strong></div><div class="topbar-actions"><a class="icon-button notification-bell" href="notifications.html" data-social-link data-nav="notifications" aria-label="Notifications, demandes d’amis" title="Demandes d’amis"><span data-icon="bell" aria-hidden="true"></span><span class="notification-badge" data-request-badge aria-hidden="true" hidden></span></a><a class="mobile-profile" href="dashboard.html" data-social-link aria-label="Ouvrir mon profil"><span data-user-avatar></span></a><button class="icon-button" type="button" data-theme-toggle aria-label="Activer le mode clair"></button></div></header>
-<div id="social-demo" class="demo-banner" hidden><span data-icon="info" aria-hidden="true"></span><span>Aperçu visuel · profils et publications fictifs.</span><a href="login.html">Se connecter</a></div>
-<p id="app-loading" class="loading-state" role="status">Chargement de ton univers…</p>
-<section id="app-error" class="state-panel" hidden><h1>Un instant…</h1><p id="app-error-text" role="status"></p><button class="button button-primary" type="button" data-reload>Réessayer</button></section>
-<div id="social-content" hidden>
-<div class="page-intro"><div><p class="eyebrow">TON REGARD. TES COULEURS.</p><h1>Un nouveau moment.</h1><p class="muted">Choisis ton média, donne-lui ton style et partage-le.</p></div><a class="text-link" href="feed.html" data-social-link>Retour au fil <span data-icon="arrow" aria-hidden="true"></span></a></div>
-<form id="publication-form" class="publication-editor">
-<section class="editor-visual"><div class="editor-section-title"><span class="step-number">01</span><h2>Ton moment</h2><span class="pill" id="media-badge">Photo · vidéo · texte</span></div>
-<input class="visually-hidden" id="media-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,video/x-matroska" aria-label="Choisir une photo ou une vidéo">
-<div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Choisir une photo ou une vidéo"><div class="upload-illustration"><span data-icon="image" aria-hidden="true"></span><span data-icon="video" aria-hidden="true"></span></div><h2>Chaque moment<br>commence quelque part.</h2><p>Glisse une photo ou une vidéo ici.</p><span class="button button-primary">Choisir un fichier <span data-icon="upload" aria-hidden="true"></span></span><small>Images ou vidéos · 50 Mo maximum</small></div>
-<div class="preview-stage" id="preview-stage" hidden><img id="image-preview" alt="Aperçu de ta publication" hidden><video id="video-preview" controls playsinline hidden></video><span class="preview-label">Aperçu</span></div>
-<div class="media-filebar" id="media-filebar" hidden><span id="file-name"></span><button type="button" class="text-link" id="change-file">Changer</button><button type="button" class="icon-button" id="remove-file" aria-label="Retirer le média"><span data-icon="trash" aria-hidden="true"></span></button></div>
-<p id="preview-error" class="form-message" role="status" tabindex="-1" hidden></p>
-<button type="button" class="text-only-button" id="text-only">Ou partager seulement quelques mots <span data-icon="arrow" aria-hidden="true"></span></button>
-<div class="editor-note"><span data-icon="info" aria-hidden="true"></span><p>Le rendu des retouches est finalisé à la publication. Les vidéos conservent leur format d’origine.</p></div>
-</section>
-<section class="editor-controls"><div class="editor-section-title"><span class="step-number">02</span><h2>Tes couleurs</h2></div>
-<fieldset id="photo-options" disabled><legend class="visually-hidden">Retouches de la photo</legend><div class="control-heading"><label>Filtres</label><span id="selected-filter-name">Original</span></div><div class="filter-options" role="group" aria-label="Choisir un filtre">
-<button type="button" data-filter="" aria-pressed="true"><img src="assets/images/alpine-sunset.png" alt="" class="filter-thumb"><span>Original</span></button><button type="button" data-filter="grayscale" aria-pressed="false"><img src="assets/images/alpine-sunset.png" alt="" class="filter-thumb grayscale"><span>Noir &amp; blanc</span></button><button type="button" data-filter="sepia" aria-pressed="false"><img src="assets/images/alpine-sunset.png" alt="" class="filter-thumb sepia"><span>Sépia</span></button></div>
-<div class="range-label"><label for="blur">Flou artistique</label><output id="blur-value" for="blur">0</output></div><input type="range" id="blur" min="0" max="15" step="0.5" value="0"><div class="range-captions"><span>Net</span><span>Doux</span></div>
-<div class="field format-field"><label for="image-format">Format de l’image</label><select id="image-format"><option value="original">Original</option><option value="square">Carré · 1:1</option><option value="portrait">Portrait · 4:5</option><option value="landscape">Paysage · 16:9</option></select></div><button class="reset-filters" id="reset-filters" type="button">Réinitialiser les retouches</button></fieldset>
-<p class="controls-hint" id="photo-hint">Les retouches s’activent quand tu choisis une photo.</p>
-<div class="editor-section-title caption-title"><span class="step-number">03</span><h2>Ton histoire</h2></div>
-<div class="composer-author"><span data-user-avatar></span><strong data-username></strong></div>
-<div class="field"><label for="post-content">Légende</label><textarea id="post-content" name="content" placeholder="Raconte ce moment… #inspiration" maxlength="2000" required rows="4" aria-describedby="caption-help"></textarea><span class="caption-help" id="caption-help"><span>Quelques mots sont requis.</span><output id="caption-count">0 / 2 000</output></span></div>
-<fieldset class="audience-field"><legend>Qui peut voir ce moment ?</legend><label><input type="radio" name="visibility" value="public" checked><span data-icon="globe" aria-hidden="true"></span><span>Public<small>Tous les membres</small></span></label><label><input type="radio" name="visibility" value="friends"><span data-icon="users" aria-hidden="true"></span><span>Mes amis<small>Tes amis et toi</small></span></label></fieldset>
-<p id="publish-message" class="form-message" role="status" tabindex="-1" hidden></p><a id="check-feed" class="text-link" href="feed.html" hidden>Vérifier mon fil avant de réessayer</a>
-<button id="publish-button" class="button button-primary button-full" type="submit">Publier ce moment <span data-icon="arrow" aria-hidden="true"></span></button><p class="publish-status" id="publish-status" role="status" aria-live="polite"></p>
-</section></form></div>
-<footer class="social-footer">Vistagram · Des moments qui comptent.<span>Ton regard. Ton univers.</span></footer>
-<noscript><p class="form-message">Active JavaScript pour utiliser Vistagram.</p></noscript>
-</main></div>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<dialog id="confirm-delete" class="small-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Supprimer ce moment ?</h2><p>Cette publication sera retirée de ton profil et du fil d’actualité.</p><p class="form-message" role="status" tabindex="-1" hidden></p><div class="dialog-actions"><button class="button button-secondary" type="button" data-cancel-delete>Garder</button><button class="button button-danger" type="button" data-confirm-delete>Supprimer</button></div></dialog>
-<dialog id="share-dialog" class="small-dialog" aria-labelledby="share-title"><h2 id="share-title">Lien de la publication</h2><p>Copie ce lien. L’accès reste limité à l’audience de la publication.</p><input aria-label="Lien à copier" readonly><button class="button button-secondary" type="button" data-close-dialog>Fermer</button></dialog>
-</body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Créer une publication — Vistagram</title>
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml" />
+    <script src="assets/js/theme.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/social.css" />
+    <link rel="stylesheet" href="assets/css/connections.css" />
+    <script src="assets/js/common.js" defer></script>
+    <script src="assets/js/social.js" defer></script>
+    <script src="assets/js/connections.js" defer></script>
+    <script src="assets/js/create.js" defer></script>
+  </head>
+  <body class="social-page" data-social data-page="create">
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div class="social-layout">
+      <aside class="social-sidebar">
+        <a
+          class="brand"
+          href="feed.html"
+          data-social-link
+          aria-label="Vistagram, accueil"
+          ><img
+            src="assets/images/logo.svg"
+            alt=""
+            width="38"
+            height="38"
+          /><span
+            ><span class="brand-word">Vistagram</span
+            ><span class="brand-subtitle">Des moments qui comptent.</span></span
+          ></a
+        >
+        <div class="social-nav-label">TON UNIVERS</div>
+        <nav class="social-nav" aria-label="Navigation principale">
+          <a
+            href="feed.html"
+            data-social-link
+            data-nav="feed"
+            aria-label="Accueil"
+            ><span data-icon="home" aria-hidden="true"></span
+            ><span>Accueil</span></a
+          >
+          <a
+            href="feed.html?view=explore"
+            data-social-link
+            data-nav="explore"
+            aria-label="Explorer"
+            ><span data-icon="compass" aria-hidden="true"></span
+            ><span>Explorer</span></a
+          >
+          <a
+            href="friends.html"
+            data-social-link
+            data-nav="friends"
+            aria-label="Amis"
+            ><span data-icon="users" aria-hidden="true"></span
+            ><span>Amis</span></a
+          >
+          <a
+            href="stories.html"
+            data-social-link
+            data-nav="stories"
+            aria-label="Stories"
+            ><span data-icon="play" aria-hidden="true"></span
+            ><span>Stories</span><small>Aperçu</small></a
+          >
+          <a
+            href="create.html"
+            data-social-link
+            data-nav="create"
+            aria-label="Créer une publication"
+            ><span data-icon="plus" aria-hidden="true"></span
+            ><span>Créer une publication</span></a
+          >
+          <button
+            type="button"
+            disabled
+            title="La messagerie arrive prochainement"
+          >
+            <span data-icon="chat" aria-hidden="true"></span
+            ><span>Messages</span><small>Bientôt</small>
+          </button>
+        </nav>
+        <a
+          class="button button-primary sidebar-publish"
+          href="create.html"
+          data-social-link
+          ><span data-icon="plus" aria-hidden="true"></span>Partager un
+          moment</a
+        >
+        <div class="social-sidebar-bottom">
+          <div class="sidebar-message">
+            <img
+              src="assets/images/logo.svg"
+              alt=""
+              width="29"
+              height="29"
+            /><strong>Fais place à ton univers.</strong>
+            <p>Ton regard, tes couleurs,<br />les moments qui comptent.</p>
+          </div>
+          <a
+            class="profile-shortcut"
+            href="dashboard.html"
+            data-social-link
+            data-nav="profile"
+            aria-label="Ouvrir mon profil et mes informations"
+            ><span data-user-avatar></span
+            ><span class="shortcut-name"
+              ><strong data-username>Mon profil</strong
+              ><small>Mon profil et mes infos</small></span
+            ><span data-icon="chevron" aria-hidden="true"></span
+          ></a>
+        </div>
+      </aside>
+      <main id="main" class="social-main">
+        <header class="social-topbar">
+          <div class="breadcrumb">
+            <span>Mon univers</span
+            ><span data-icon="chevron" aria-hidden="true"></span
+            ><strong id="page-name">Créer une publication</strong>
+          </div>
+          <div class="topbar-actions">
+            <a
+              class="icon-button notification-bell"
+              href="notifications.html"
+              data-social-link
+              data-nav="notifications"
+              aria-label="Notifications, demandes d’amis"
+              title="Demandes d’amis"
+              ><span data-icon="bell" aria-hidden="true"></span
+              ><span
+                class="notification-badge"
+                data-request-badge
+                aria-hidden="true"
+                hidden
+              ></span></a
+            ><a
+              class="mobile-profile"
+              href="dashboard.html"
+              data-social-link
+              aria-label="Ouvrir mon profil"
+              ><span data-user-avatar></span></a
+            ><button
+              class="icon-button"
+              type="button"
+              data-theme-toggle
+              aria-label="Activer le mode clair"
+            ></button>
+          </div>
+        </header>
+        <div id="social-demo" class="demo-banner" hidden>
+          <span data-icon="info" aria-hidden="true"></span
+          ><span>Aperçu visuel · profils et publications fictifs.</span
+          ><a href="login.html">Se connecter</a>
+        </div>
+        <p id="app-loading" class="loading-state" role="status">
+          Chargement de ton univers…
+        </p>
+        <section id="app-error" class="state-panel" hidden>
+          <h1>Un instant…</h1>
+          <p id="app-error-text" role="status"></p>
+          <button class="button button-primary" type="button" data-reload>
+            Réessayer
+          </button>
+        </section>
+        <div id="social-content" hidden>
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">TON REGARD. TES COULEURS.</p>
+              <h1>Un nouveau moment.</h1>
+              <p class="muted">
+                Choisis ton média, donne-lui ton style et partage-le.
+              </p>
+            </div>
+            <a class="text-link" href="feed.html" data-social-link
+              >Retour au fil <span data-icon="arrow" aria-hidden="true"></span
+            ></a>
+          </div>
+          <form id="publication-form" class="publication-editor">
+            <section class="editor-visual">
+              <div class="editor-section-title">
+                <span class="step-number">01</span>
+                <h2>Ton moment</h2>
+                <span class="pill" id="media-badge">Photo · vidéo · texte</span>
+              </div>
+              <input
+                class="visually-hidden"
+                id="media-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,video/x-matroska"
+                aria-label="Choisir une photo ou une vidéo"
+              />
+              <div
+                class="drop-zone"
+                id="drop-zone"
+                role="button"
+                tabindex="0"
+                aria-label="Choisir une photo ou une vidéo"
+              >
+                <div class="upload-illustration">
+                  <span data-icon="image" aria-hidden="true"></span
+                  ><span data-icon="video" aria-hidden="true"></span>
+                </div>
+                <h2>Chaque moment<br />commence quelque part.</h2>
+                <p>Glisse une photo ou une vidéo ici.</p>
+                <span class="button button-primary"
+                  >Choisir un fichier
+                  <span data-icon="upload" aria-hidden="true"></span></span
+                ><small>Images ou vidéos · 50 Mo maximum</small>
+              </div>
+              <div class="preview-stage" id="preview-stage" hidden>
+                <img
+                  id="image-preview"
+                  alt="Aperçu de ta publication"
+                  hidden
+                /><video id="video-preview" controls playsinline hidden></video
+                ><span class="preview-label">Aperçu</span>
+              </div>
+              <div class="media-filebar" id="media-filebar" hidden>
+                <span id="file-name"></span
+                ><button type="button" class="text-link" id="change-file">
+                  Changer</button
+                ><button
+                  type="button"
+                  class="icon-button"
+                  id="remove-file"
+                  aria-label="Retirer le média"
+                >
+                  <span data-icon="trash" aria-hidden="true"></span>
+                </button>
+              </div>
+              <p
+                id="preview-error"
+                class="form-message"
+                role="status"
+                tabindex="-1"
+                hidden
+              ></p>
+              <button type="button" class="text-only-button" id="text-only">
+                Ou partager seulement quelques mots
+                <span data-icon="arrow" aria-hidden="true"></span>
+              </button>
+              <div class="editor-note">
+                <span data-icon="info" aria-hidden="true"></span>
+                <p>
+                  Le rendu des retouches est finalisé à la publication. Les
+                  vidéos conservent leur format d’origine.
+                </p>
+              </div>
+            </section>
+            <section class="editor-controls">
+              <div class="editor-section-title">
+                <span class="step-number">02</span>
+                <h2>Tes couleurs</h2>
+              </div>
+              <fieldset id="photo-options" disabled>
+                <legend class="visually-hidden">Retouches de la photo</legend>
+                <div class="control-heading">
+                  <label>Filtres</label
+                  ><span id="selected-filter-name">Original</span>
+                </div>
+                <div
+                  class="filter-options"
+                  role="group"
+                  aria-label="Choisir un filtre"
+                >
+                  <button type="button" data-filter="" aria-pressed="true">
+                    <img
+                      src="assets/images/alpine-sunset.png"
+                      alt=""
+                      class="filter-thumb"
+                    /><span>Original</span></button
+                  ><button
+                    type="button"
+                    data-filter="grayscale"
+                    aria-pressed="false"
+                  >
+                    <img
+                      src="assets/images/alpine-sunset.png"
+                      alt=""
+                      class="filter-thumb grayscale"
+                    /><span>Noir &amp; blanc</span></button
+                  ><button
+                    type="button"
+                    data-filter="sepia"
+                    aria-pressed="false"
+                  >
+                    <img
+                      src="assets/images/alpine-sunset.png"
+                      alt=""
+                      class="filter-thumb sepia"
+                    /><span>Sépia</span>
+                  </button>
+                </div>
+                <div class="range-label">
+                  <label for="blur">Flou artistique</label
+                  ><output id="blur-value" for="blur">0</output>
+                </div>
+                <input
+                  type="range"
+                  id="blur"
+                  min="0"
+                  max="15"
+                  step="0.5"
+                  value="0"
+                />
+                <div class="range-captions">
+                  <span>Net</span><span>Doux</span>
+                </div>
+                <div class="field format-field">
+                  <label for="image-format">Format de l’image</label
+                  ><select id="image-format">
+                    <option value="original">Original</option>
+                    <option value="square">Carré · 1:1</option>
+                    <option value="portrait">Portrait · 4:5</option>
+                    <option value="landscape">Paysage · 16:9</option>
+                  </select>
+                </div>
+                <button class="reset-filters" id="reset-filters" type="button">
+                  Réinitialiser les retouches
+                </button>
+              </fieldset>
+              <p class="controls-hint" id="photo-hint">
+                Les retouches s’activent quand tu choisis une photo.
+              </p>
+              <div class="editor-section-title caption-title">
+                <span class="step-number">03</span>
+                <h2>Ton histoire</h2>
+              </div>
+              <div class="composer-author">
+                <span data-user-avatar></span><strong data-username></strong>
+              </div>
+              <div class="field">
+                <label for="post-content">Légende</label
+                ><textarea
+                  id="post-content"
+                  name="content"
+                  placeholder="Raconte ce moment… #inspiration"
+                  maxlength="2000"
+                  required
+                  rows="4"
+                  aria-describedby="caption-help"
+                ></textarea
+                ><span class="caption-help" id="caption-help"
+                  ><span>Quelques mots sont requis.</span
+                  ><output id="caption-count">0 / 2 000</output></span
+                >
+              </div>
+              <fieldset class="audience-field">
+                <legend>Qui peut voir ce moment ?</legend>
+                <label
+                  ><input
+                    type="radio"
+                    name="visibility"
+                    value="public"
+                    checked
+                  /><span data-icon="globe" aria-hidden="true"></span
+                  ><span>Public<small>Tous les membres</small></span></label
+                ><label
+                  ><input type="radio" name="visibility" value="friends" /><span
+                    data-icon="users"
+                    aria-hidden="true"
+                  ></span
+                  ><span>Mes amis<small>Tes amis et toi</small></span></label
+                >
+              </fieldset>
+              <p
+                id="publish-message"
+                class="form-message"
+                role="status"
+                tabindex="-1"
+                hidden
+              ></p>
+              <a id="check-feed" class="text-link" href="feed.html" hidden
+                >Vérifier mon fil avant de réessayer</a
+              >
+              <button
+                id="publish-button"
+                class="button button-primary button-full"
+                type="submit"
+              >
+                Publier ce moment
+                <span data-icon="arrow" aria-hidden="true"></span>
+              </button>
+              <p
+                class="publish-status"
+                id="publish-status"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </section>
+          </form>
+        </div>
+        <footer class="social-footer">
+          Vistagram · Des moments qui comptent.<span
+            >Ton regard. Ton univers.</span
+          >
+        </footer>
+        <noscript
+          ><p class="form-message">
+            Active JavaScript pour utiliser Vistagram.
+          </p></noscript
+        >
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <dialog
+      id="confirm-delete"
+      class="small-dialog"
+      aria-labelledby="delete-title"
+    >
+      <h2 id="delete-title">Supprimer ce moment ?</h2>
+      <p>Cette publication sera retirée de ton profil et du fil d’actualité.</p>
+      <p class="form-message" role="status" tabindex="-1" hidden></p>
+      <div class="dialog-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          data-cancel-delete
+        >
+          Garder</button
+        ><button class="button button-danger" type="button" data-confirm-delete>
+          Supprimer
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="share-dialog"
+      class="small-dialog"
+      aria-labelledby="share-title"
+    >
+      <h2 id="share-title">Lien de la publication</h2>
+      <p>Copie ce lien. L’accès reste limité à l’audience de la publication.</p>
+      <input aria-label="Lien à copier" readonly /><button
+        class="button button-secondary"
+        type="button"
+        data-close-dialog
+      >
+        Fermer
+      </button>
+    </dialog>
+  </body>
+</html>
