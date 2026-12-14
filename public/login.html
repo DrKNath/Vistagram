@@ -140,6 +140,13 @@
               Se connecter <span data-icon="arrow" aria-hidden="true"></span>
             </button>
           </form>
+          <p><a class="text-link" href="#password-recovery" id="forgot-password-link">Mot de passe oublié ?</a></p>
+          <form class="auth-form" id="password-recovery" hidden>
+            <label id="recovery-label" for="recovery-input">Adresse e-mail</label>
+            <input id="recovery-input" type="email" autocomplete="email" maxlength="254" required />
+            <button class="button button-primary" type="submit">Envoyer le lien</button>
+            <p class="form-message" role="status" id="recovery-message"></p>
+          </form>
           <p class="auth-switch">
             Nouveau sur Vistagram ?
             <a class="text-link" href="register.html">Crée ton compte</a>
@@ -167,5 +174,59 @@
         ><span>Ton regard. Ton univers.</span>
       </footer>
     </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('password-recovery');
+        const input = document.getElementById('recovery-input');
+        const submit = form.querySelector('button');
+        const message = document.getElementById('recovery-message');
+        let token = new URLSearchParams(location.hash.slice(1)).get('reset');
+
+        function openRecovery() {
+          form.hidden = false;
+          input.focus();
+        }
+
+        document.getElementById('forgot-password-link').addEventListener('click', event => {
+          event.preventDefault();
+          openRecovery();
+        });
+
+        if (token) {
+          history.replaceState(null, '', location.pathname + location.search);
+          document.getElementById('recovery-label').textContent = 'Nouveau mot de passe';
+          input.type = 'password';
+          input.autocomplete = 'new-password';
+          input.minLength = 6;
+          input.removeAttribute('maxlength');
+          submit.textContent = 'Changer le mot de passe';
+          openRecovery();
+        }
+
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          if (submit.disabled) return;
+          submit.disabled = true;
+          message.textContent = '';
+          try {
+            const path = token ? 'reset-password' : 'forgot-password';
+            const payload = token ? { token, password: input.value } : { email: input.value };
+            const response = await Vistagram.api('/api/auth/' + path, {
+              method: 'POST', body: JSON.stringify(payload),
+            });
+            message.textContent = response.message;
+            form.reset();
+            if (token) {
+              token = null;
+              input.disabled = true;
+              return;
+            }
+          } catch (error) {
+            message.textContent = error.message;
+          }
+          submit.disabled = false;
+        });
+      });
+    </script>
   </body>
 </html>

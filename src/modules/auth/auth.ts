@@ -26,7 +26,7 @@ export function verifyToken(token: string): JwtPayload {
 }
 
 export function toPublicUser(user: User): PublicUser {
-    const { password, ...publicUser } = user;
+    const { password, passwordResetTokenHash, passwordResetExpiresAt, ...publicUser } = user;
     return publicUser;
 }
 
