@@ -35,6 +35,9 @@ model User {
     // Relations Messagerie
     conversations ConversationParticipant[]
     messages      Message[]
+
+    passwordResetTokenHash String? @unique
+    passwordResetExpiresAt DateTime?
 }
 
 model Post {
