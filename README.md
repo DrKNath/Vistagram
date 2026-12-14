@@ -1,32 +1,156 @@
 # Vistagram
 
-Réseau social — projet SCRUM, IUT R&T Colmar.
+Réseau social inspiré d'Instagram, réalisé en équipe en méthode SCRUM pour la SAE 5.02 (IUT R&T Colmar). On y partage photos, vidéos et textes avec ses amis, on discute en temps réel et une équipe de modération veille sur les contenus.
 
-## Branche moderation
+![Fil d'actualité](docs/images/feed.png)
 
-- Signalements de publications, commentaires et utilisateurs.
-- Interface `/moderation.html` avec filtres, pagination et décisions motivées.
-- Masquage, suppression, bannissement et levée du bannissement.
-- Journal persistant et révocation des sessions des comptes bannis.
+| Créer une publication                            | Profil                               | Amis                             |
+| ------------------------------------------------ | ------------------------------------ | -------------------------------- |
+| ![Créer une publication](docs/images/create.png) | ![Profil](docs/images/dashboard.png) | ![Amis](docs/images/friends.png) |
 
-**[Guide pas à pas VSCodium / Git / tests](docs/GUIDE-MODERATION.md)** · **[Contrat API](docs/API-MODERATION.md)**
+## Fonctionnalités
 
-### Installation et base de données
+État au 14 décembre 2026, branche `main`.
 
-1. Installer les dépendances avec `npm ci`.
-2. Créer le fichier `.env` à la racine en copiant `.env.example` et renseigner les variables d’environnement, notamment `JWT_SECRET`.
-3. Lancer `npm run db:push`, puis `npm run dev`.
+| Domaine             | Disponible                                                                                                                                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Comptes**         | Inscription, connexion, déconnexion ; session dans un cookie `httpOnly` ; limite de 10 tentatives par 15 minutes sur la connexion et l'inscription                                                                |
+| **Profil**          | Page « Mon profil » : avatar, bio, nombre de publications et d'amis, grille des publications, modification du pseudo et de la bio ; page simple pour les autres membres (pseudo, date d'inscription, signalement) |
+| **Publications**    | Texte, photo ou vidéo ; visibilité publique ou réservée aux amis ; modification et suppression par l'auteur                                                                                                       |
+| **Médias**          | Envoi d'images et de vidéos (50 Mo max) ; images recompressées en JPEG ; formats carré, portrait et paysage, filtres Noir et blanc et Sépia, flou ; rotation et luminosité côté serveur                           |
+| **Fil d'actualité** | Publications publiques et publications des amis, recherche dans le fil                                                                                                                                            |
+| **Amis**            | Demandes, acceptation, refus, liste, blocage, suggestions par amis en commun                                                                                                                                      |
+| **Messagerie**      | Conversations privées et de groupe en temps réel (Socket.io), accusés de lecture, envoi de photos et vidéos                                                                                                       |
+| **Modération**      | Signalement d'une publication, d'un commentaire ou d'un membre ; back-office : masquage, suppression, bannissement, journal des actions                                                                           |
+| **Hashtags**        | Côté serveur : publications d'un hashtag, tendances, recherche                                                                                                                                                    |
 
-Prisma utilise désormais `env("DATABASE_URL")` dans son schéma. Le fichier `.env` doit donc être configuré avant `npm run db:push`, sinon l’initialisation de la base échoue. La valeur proposée dans `.env.example` est `DATABASE_URL="file:./dev.db"`.
+**En cours de développement :** likes et commentaires dans le fil, notifications, hashtags dans l'interface, retouche (rotation, luminosité) dans la page de création, photo de profil, mot de passe oublié, suppression du compte.
 
-### Tests et compilation
+## Stack technique
 
-Lancer les tests avec `npm test`. Cette commande passe par `scripts/run-tests.mjs`, qui crée une base SQLite temporaire isolée et la supprime à la fin des tests, sans toucher à la base de développement. Le lancement direct de `npx vitest` est refusé.
+Node.js 22 · TypeScript · Express 5 · Prisma + SQLite · Socket.io · Sharp · Vitest · HTML, CSS et JavaScript sans framework côté interface.
 
-Vérification TypeScript : `npx tsc --noEmit`. Compilation : `npm run build`.
+## Démarrage rapide
 
-### Accès à la modération
+Le guide complet est dans [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-Créer un compte via l’inscription, puis lui attribuer localement le rôle administrateur avec `npm run user:role -- email@example.com ADMIN` (remplacer l’adresse par celle du compte inscrit). Se reconnecter ensuite avec ce compte pour accéder à `/moderation.html`.
+```bash
+npm ci
+cp .env.example .env        # puis renseigner JWT_SECRET
+npm run db:push
+npm run dev                 # développement, rechargement automatique
+```
 
-Envoi de tes commits uniquement vers la branche prévue : `npm run push:moderation`.
+L'application est disponible sur le port défini par `PORT` dans `.env` (3000 par défaut) : <http://localhost:3000/login.html>.
+
+En production : `npm run build` puis `npm start`.
+
+### Avec Docker
+
+```bash
+docker compose up --build
+```
+
+`docker-compose.yml` publie le port 1337 : dans `.env`, mettre `PORT=1337` et `SITE_ORIGIN="http://localhost:1337"`. La base SQLite (`prisma/`) et les fichiers envoyés (`public/uploads/`) sont conservés entre deux démarrages.
+
+### Variables d'environnement
+
+| Variable       | Rôle                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL` | Base SQLite, par exemple `file:./dev.db`                                                           |
+| `JWT_SECRET`   | Clé de signature des sessions : une valeur longue et aléatoire, **obligatoire** hors développement |
+| `PORT`         | Port du serveur                                                                                    |
+| `SITE_ORIGIN`  | Adresse du site, seule origine autorisée pour Socket.io                                            |
+
+### Compte administrateur
+
+Créer un compte via l'inscription, puis lui donner le rôle administrateur :
+
+```bash
+npm run user:role -- email@exemple.fr ADMIN
+```
+
+Se reconnecter ensuite pour accéder à `/moderation.html`. Rôles possibles : `USER`, `MODERATOR`, `ADMIN`, `SUPER_ADMIN`.
+
+## Commandes
+
+| Commande                              | Effet                                                                             |
+| ------------------------------------- | --------------------------------------------------------------------------------- |
+| `npm run dev`                         | Serveur de développement avec rechargement                                        |
+| `npm run build`                       | Compilation TypeScript vers `dist/`                                               |
+| `npm start`                           | Lance la version compilée                                                         |
+| `npm test`                            | Tests Vitest sur une base SQLite temporaire isolée (`npx vitest` seul est refusé) |
+| `npx tsc --noEmit`                    | Vérification des types                                                            |
+| `npm run db:push`                     | Crée ou met à jour la base selon `prisma/schema.prisma`                           |
+| `npm run db:studio`                   | Explorateur de la base (Prisma Studio)                                            |
+| `npm run user:role -- <email> <rôle>` | Change le rôle d'un compte                                                        |
+
+Après toute modification de `prisma/schema.prisma` : `npx prisma generate`, puis `npm run db:push`.
+
+## Organisation du code
+
+```text
+server.ts                  Serveur HTTP + Socket.io
+src/
+  app.ts                   Application Express : routes et gestionnaire d'erreurs
+  config/db.ts             Client Prisma
+  middlewares/             Authentification (requireAuth) et rôles (requireRole)
+  modules/                 Un dossier par domaine : routes, contrôleur, logique, validation, types
+    auth/ users/ posts/ media/ friends/ chat/ comments/ moderation/ hashtags/
+prisma/schema.prisma       Modèle de données
+public/                    Interface : pages HTML, assets/css, assets/js
+  assets/js/social.js      Socle commun des pages (affichage d'une publication, requêtes)
+test/
+  integration/             Tests des routes avec Supertest
+  unit/                    Tests des règles métier
+docs/                      Documentation
+```
+
+Règles du projet : la logique métier est écrite dans des fonctions pures, testables sans base ; toutes les réponses de l'API ont la forme `{ status: 'OK', ... }` ou `{ status: 'ERROR', errors: [...] }`.
+
+## API
+
+Toutes les routes, sauf l'inscription et la connexion, exigent une session.
+
+| Préfixe                       | Domaine                                               |
+| ----------------------------- | ----------------------------------------------------- |
+| `/api/auth`                   | Inscription, connexion, déconnexion, session courante |
+| `/api/users`                  | Profil, modification de son profil, recherche         |
+| `/api/posts`                  | Fil, création, lecture, modification, suppression     |
+| `/api/posts/:postId/comments` | Lire et ajouter des commentaires                      |
+| `/api/media/uploads`          | Envoi d'une image ou d'une vidéo                      |
+| `/api/friends`                | Amis, demandes, blocage, suggestions                  |
+| `/api/chat`                   | Conversations, messages, groupes, lectures            |
+| `/api/moderation`             | Signalements, décisions, bannissements, journal       |
+
+Le détail de la modération est dans [docs/API-MODERATION.md](docs/API-MODERATION.md).
+
+## Documentation
+
+| Document                                             | Contenu                                      |
+| ---------------------------------------------------- | -------------------------------------------- |
+| [docs/INSTALLATION.md](docs/INSTALLATION.md)         | Installation pas à pas                       |
+| [docs/ANALYSE-RISQUES.md](docs/ANALYSE-RISQUES.md)   | Analyse des risques et exigences de sécurité |
+| [docs/AUDIT-ENTREES.md](docs/AUDIT-ENTREES.md)       | Audit de l'affichage des entrées utilisateur |
+| [docs/API-MODERATION.md](docs/API-MODERATION.md)     | Contrat de l'API de modération               |
+| [docs/GUIDE-MODERATION.md](docs/GUIDE-MODERATION.md) | Guide pas à pas du module de modération      |
+| [docs/VALIDATION.md](docs/VALIDATION.md)             | Règles de validation                         |
+
+## Méthode de travail
+
+- Suivi des tâches sur Trello : À faire, En cours, Terminé.
+- `main` est protégée : tout passe par une pull request relue par un membre de l'équipe.
+- Une branche par tâche, créée depuis `main` à jour, supprimée après fusion.
+- Avant une pull request : `npx tsc --noEmit` sans erreur et `npm test` vert.
+
+## Équipe
+
+| Membre     | Domaines                                                    |
+| ---------- | ----------------------------------------------------------- |
+| drkilleur  | Chef de projet, documentation                               |
+| SachaDias  | Messagerie, infrastructure, notifications, comptes          |
+| Anas Assmy | Modération, sécurité, comptes                               |
+| Ensi       | Réseau social, publications, architecture, qualité et tests |
+| Noé        | Réseau social, design, médias et retouche                   |
+| Adame Bhs  | Interactions sociales, notifications, documentation         |
+| KARAKUS    | Design de l'interface, hashtags et tendances                |
