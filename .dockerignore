@@ -1,0 +1,20 @@
+node_modules
+dist
+
+.git
+.gitignore
+
+# Secrets et base locale : ne doivent jamais finir dans une image.
+.env
+.env.*
+prisma/dev.db
+prisma/*.db*
+public/uploads
+
+# Pas utiles à l'exécution.
+test
+docs
+.vscode
+*.md
+.DS_Store
+npm-debug.log
