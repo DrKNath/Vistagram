@@ -7,6 +7,7 @@
   const message = document.getElementById('profile-message');
   const edit = document.getElementById('edit-profile-btn');
   const cancel = document.getElementById('cancel-edit-btn');
+  const avatarInput = document.getElementById('edit-avatar');
   const submit = form.querySelector('[type="submit"]');
   const tabs = [...document.querySelectorAll('[data-profile-tab]')];
   let saving = false;
@@ -47,6 +48,7 @@
       selectTab('info');
       document.getElementById('edit-username').value = user.username;
       document.getElementById('edit-bio').value = user.bio || '';
+      avatarInput.value = '';
       document.getElementById('edit-username').focus();
     }
   }
@@ -57,10 +59,20 @@
     if (saving || !form.reportValidity()) return;
     const payload = { username: document.getElementById('edit-username').value.trim(), bio: document.getElementById('edit-bio').value.trim() };
     if (payload.username.length < 3) { Vistagram.message(message, 'Ton pseudo doit contenir au moins 3 caractères.'); return; }
+    const avatarFile = avatarInput.files[0];
+    if (avatarFile && VSocial.demo) { Vistagram.message(message, 'Connecte-toi à ton compte pour changer ta photo de profil.'); return; }
     saving = true;
     cancel.disabled = true;
-    Vistagram.busy(submit, true, 'Enregistrement…');
     try {
+      if (avatarFile) {
+        Vistagram.busy(submit, true, 'Envoi de la photo…');
+        const data = new FormData();
+        data.append('file', avatarFile);
+        const uploaded = await VSocial.request('/api/media/uploads', { method: 'POST', body: data, timeoutMs: 120000 });
+        if (!uploaded.mediaUrl) throw new Error('La photo n’a pas pu être envoyée.');
+        payload.avatar = uploaded.mediaUrl;
+      }
+      Vistagram.busy(submit, true, 'Enregistrement…');
       const result = VSocial.demo ? { user: payload } : await VSocial.request('/api/users/me', { method: 'PATCH', body: JSON.stringify(payload) });
       if (!result.user) throw new Error('La modification n’a pas été confirmée.');
       user = { ...user, ...result.user };
