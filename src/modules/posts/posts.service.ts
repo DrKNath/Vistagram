@@ -123,4 +123,29 @@ export class PostsService {
 
         await prisma.post.delete({ where: { id: postId } });
     }
+
+    // Modification : uniquement par l'auteur du post
+    static async update(postId: number, userId: number, input: CreatePostInput): Promise<PostResponse> {
+        const existing = await prisma.post.findUnique({ where: { id: postId } });
+
+        if (!existing) {
+            throw new PostsError('Post introuvable.', 404);
+        }
+
+        if (existing.userId !== userId) {
+            throw new PostsError('Vous ne pouvez modifier que vos propres posts.', 403);
+        }
+
+        const post = await prisma.post.update({
+            where: { id: postId },
+            data: {
+                content: input.content.trim(),
+                mediaUrl: input.mediaUrl, // undefined : le média existant est conservé
+                visibility: input.visibility.toUpperCase(),
+            },
+            include: { user: { select: AUTHOR_SELECT } },
+        });
+
+        return toPostResponse(post);
+    }
 }

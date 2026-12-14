@@ -50,6 +50,33 @@ export async function getPost(req: Request, res: Response) {
     }
 }
 
+export async function updatePost(req: Request, res: Response) {
+    const id = Number(req.params.id);
+
+    if (Number.isNaN(id)) {
+        return res.status(400).json({ status: 'ERROR', errors: ['Identifiant de post invalide.'] });
+    }
+
+    const errors = validateCreatePostInput(req.body);
+
+    if (errors.length > 0) {
+        return res.status(400).json({ status: 'ERROR', errors });
+    }
+
+    const { content, mediaUrl, visibility } = req.body as CreatePostInput;
+
+    try {
+        const post = await PostsService.update(id, req.userId as number, { content, mediaUrl, visibility });
+        return res.json({ status: 'OK', post });
+    } catch (err) {
+        if (err instanceof PostsError) {
+            return res.status(err.status).json({ status: 'ERROR', errors: [err.message] });
+        }
+        console.error(err);
+        return res.status(500).json({ status: 'ERROR', errors: ['Erreur serveur.'] });
+    }
+}
+
 export async function deletePost(req: Request, res: Response) {
     const id = Number(req.params.id);
 
