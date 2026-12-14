@@ -12,6 +12,7 @@ import { mediaRouter } from './modules/media/media.routes.js';
 import { postsRouter } from './modules/posts/posts.routes.js';
 import { friendsRouter } from './modules/friends/friends.routes.js';
 import { chatRouter } from './modules/chat/chat.routes.js';
+import { likesRouter } from './modules/likes/likes.routes.js';
 
 
 
@@ -38,6 +39,7 @@ app.use('/api/chat', chatRouter);
 
 
 app.use('/api/posts/:postId/comments', commentsRouter);
+app.use('/api/posts/:id/like', likesRouter);
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof SyntaxError) return res.status(400).json({ status: 'ERROR', errors: ['JSON invalide.'] });
