@@ -95,6 +95,37 @@
     } catch (error) { Vistagram.message(document.getElementById('logout-message'), error.message); }
     finally { Vistagram.busy(logout, false); }
   });
+
+  const deleteAccountBtn = document.getElementById('delete-account-btn');
+  const deleteAccountDialog = document.getElementById('confirm-delete-account');
+  let deletingAccount = false;
+  deleteAccountBtn.addEventListener('click', () => {
+    if (deletingAccount) return;
+    deleteAccountDialog.querySelector('.form-message').hidden = true;
+    deleteAccountDialog.showModal();
+  });
+  deleteAccountDialog.querySelector('[data-cancel-delete-account]').addEventListener('click', () => {
+    if (!deletingAccount) deleteAccountDialog.close();
+  });
+  deleteAccountDialog.addEventListener('cancel', event => { if (deletingAccount) event.preventDefault(); });
+  deleteAccountDialog.querySelector('[data-confirm-delete-account]').addEventListener('click', async () => {
+    if (deletingAccount) return;
+    if (VSocial.demo) { Vistagram.message(deleteAccountDialog.querySelector('.form-message'), 'Connecte-toi à ton compte pour le supprimer.'); return; }
+    deletingAccount = true;
+    const confirmBtn = deleteAccountDialog.querySelector('[data-confirm-delete-account]');
+    const cancelBtn = deleteAccountDialog.querySelector('[data-cancel-delete-account]');
+    cancelBtn.disabled = true;
+    Vistagram.busy(confirmBtn, true, 'Suppression…');
+    try {
+      await VSocial.request('/api/users/me', { method: 'DELETE' });
+      location.href = 'login.html';
+    } catch (error) {
+      Vistagram.message(deleteAccountDialog.querySelector('.form-message'), error.message);
+      deletingAccount = false;
+      cancelBtn.disabled = false;
+      Vistagram.busy(confirmBtn, false);
+    }
+  });
   render();
   if (location.hash === '#mes-informations' || location.hash === '#apparence') selectTab('info');
 
