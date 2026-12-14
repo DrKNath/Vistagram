@@ -158,6 +158,12 @@ const VSocial = (() => {
       const remove = button('Supprimer ma publication', 'trash', 'post-delete icon-button');
       remove.addEventListener('click', () => deletePost(post, onDelete));
       header.append(edit, remove);
+    } else {
+      // Le clic est géré par reporting.js grâce aux attributs data-report-*.
+      const report = button('Signaler cette publication', 'shield', 'post-report post-delete icon-button');
+      report.dataset.reportType = 'POST';
+      report.dataset.reportId = post.id;
+      header.append(report);
     }
     // Petite boîte de saisie pour modifier le texte de la publication.
     function openEditBox() {
