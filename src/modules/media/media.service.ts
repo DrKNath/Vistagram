@@ -2,11 +2,42 @@
 import sharp from 'sharp';
 import type { MediaProcessingOptions } from './media.types.js';
 
+export const ALLOWED_ROTATIONS = [0, 90, 180, 270] as const;
+export const MIN_BRIGHTNESS = 0.5;
+export const MAX_BRIGHTNESS = 2;
+
+// Lit l'angle de rotation envoyé dans le form-data.
+// undefined = champ absent, null = valeur invalide.
+// Les angles hors [0, 360[ sont ramenés dans cet intervalle (-90 -> 270, 450 -> 90).
+export function parseRotate(raw: unknown): MediaProcessingOptions['rotate'] | null | undefined {
+    if (raw === undefined || raw === null || raw === '') return undefined;
+    const value = Number(raw);
+    if (!Number.isInteger(value)) return null;
+    const angle = ((value % 360) + 360) % 360;
+    return (ALLOWED_ROTATIONS as readonly number[]).includes(angle)
+        ? (angle as MediaProcessingOptions['rotate'])
+        : null;
+}
+
+// Lit la luminosité envoyée dans le form-data, bornée entre 0,5 et 2.
+// undefined = champ absent, null = valeur non numérique.
+export function parseBrightness(raw: unknown): number | null | undefined {
+    if (raw === undefined || raw === null || raw === '') return undefined;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return null;
+    return Math.min(MAX_BRIGHTNESS, Math.max(MIN_BRIGHTNESS, value));
+}
+
 export class MediaService {
     static async processImage(buffer: Buffer, options: MediaProcessingOptions) {
-        let image = sharp(buffer);
+        // 1. Rotation (angle droit uniquement), faite en premier dans une passe
+        // séparée : Sharp redimensionne sinon avant de tourner, ce qui
+        // inverserait le format choisi (portrait / paysage).
+        let image = options.rotate
+            ? sharp(await sharp(buffer).rotate(options.rotate).toBuffer())
+            : sharp(buffer);
 
-        // 1. Redimensionnement
+        // 2. Redimensionnement
         if (options.width || options.height) {
             image = image.resize(
                 options.width ? Number(options.width) : null,
@@ -14,7 +45,7 @@ export class MediaService {
             );
         }
 
-        // 2. Application des filtres
+        // 3. Application des filtres
         if (options.filter === 'grayscale') {
             image = image.grayscale();
         } else if (options.filter === 'sepia') {
@@ -27,6 +58,11 @@ export class MediaService {
 
         if (options.blur) {
             image = image.blur(Number(options.blur));
+        }
+
+        // 4. Luminosité
+        if (options.modulate !== undefined && options.modulate !== 1) {
+            image = image.modulate({ brightness: options.modulate });
         }
 
         // On exporte en JPEG (qualité 80)
