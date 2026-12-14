@@ -152,9 +152,69 @@ const VSocial = (() => {
     author.append(time);
     header.append(author, text('span', post.visibility === 'FRIENDS' ? 'Amis' : 'Public', 'pill'));
     if (post.author.id === currentUser.id) {
+      // Même style compact que la corbeille (classe post-delete) : le CSS ne fait pas partie de la vague 1.
+      const edit = button('Modifier ma publication', 'edit', 'post-edit post-delete icon-button');
+      edit.addEventListener('click', () => openEditBox());
       const remove = button('Supprimer ma publication', 'trash', 'post-delete icon-button');
       remove.addEventListener('click', () => deletePost(post, onDelete));
-      header.append(remove);
+      header.append(edit, remove);
+    } else {
+      // Le clic est géré par reporting.js grâce aux attributs data-report-*.
+      const report = button('Signaler cette publication', 'shield', 'post-report post-delete icon-button');
+      report.dataset.reportType = 'POST';
+      report.dataset.reportId = post.id;
+      header.append(report);
+    }
+    // Petite boîte de saisie pour modifier le texte de la publication.
+    function openEditBox() {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'small-dialog';
+      dialog.setAttribute('aria-label', 'Modifier ma publication');
+      const field = document.createElement('div');
+      field.className = 'field';
+      const input = document.createElement('textarea');
+      input.maxLength = 2000;
+      input.required = true;
+      input.value = post.content;
+      input.setAttribute('aria-label', 'Texte de la publication');
+      field.append(input);
+      const errorEl = text('p', '', 'form-message');
+      errorEl.setAttribute('role', 'status');
+      errorEl.tabIndex = -1;
+      errorEl.hidden = true;
+      const cancel = text('button', 'Annuler', 'button button-secondary');
+      cancel.type = 'button';
+      const save = text('button', 'Enregistrer', 'button button-primary');
+      save.type = 'button';
+      const actions = document.createElement('div');
+      actions.className = 'dialog-actions';
+      actions.append(cancel, save);
+      dialog.append(text('h2', 'Modifier ce moment'), field, errorEl, actions);
+      cancel.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('cancel', e => { if (save.disabled) e.preventDefault(); });
+      dialog.addEventListener('close', () => dialog.remove(), { once: true });
+      save.addEventListener('click', async () => {
+        Vistagram.busy(save, true, 'Enregistrement…');
+        cancel.disabled = true;
+        try {
+          if (demo) toast('Aperçu : aucune publication réelle n’a été modifiée.');
+          else {
+            // La route exige la visibilité (mêmes règles que la création) : on renvoie l'actuelle.
+            const result = await request('/api/posts/' + encodeURIComponent(post.id), {
+              method: 'PATCH',
+              body: JSON.stringify({ content: input.value, visibility: post.visibility.toLowerCase() }),
+            });
+            post.content = result.post.content;
+            article.querySelector('.post-caption').textContent = post.content;
+            toast('Ta publication a été modifiée.');
+          }
+          dialog.close();
+        } catch (error) { Vistagram.message(errorEl, error.message); }
+        finally { cancel.disabled = false; Vistagram.busy(save, false); }
+      });
+      document.body.append(dialog);
+      dialog.showModal();
+      input.focus();
     }
     article.append(header);
     const media = mediaElement(post);
