@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { UsersService } from './users.service.js';
+import { getIO } from '../../sockets/io.js';
 
 export async function getUserProfile(req: Request, res: Response) {
     const id = Number(req.params.id);
@@ -36,4 +37,20 @@ export async function updateMyProfile(req: Request, res: Response) {
     } catch {
         return res.status(400).json({ status: 'ERROR', errors: ['Mise à jour impossible.'] });
     }
+}
+
+export async function deleteMyAccount(req: Request, res: Response) {
+    const userId = req.userId;
+    if (!userId) {
+        return res.status(401).json({ status: 'ERROR', errors: ['Non authentifié.'] });
+    }
+
+    const deleted = await UsersService.deleteAccount(userId);
+    if (!deleted) {
+        return res.status(404).json({ status: 'ERROR', errors: ['Utilisateur introuvable.'] });
+    }
+
+    getIO()?.in(`user:${userId}`).disconnectSockets(true);
+    res.clearCookie('token');
+    return res.json({ status: 'OK', message: 'Compte supprimé.' });
 }
