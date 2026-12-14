@@ -194,3 +194,22 @@ model PostHashtag {
     @@index([hashtagId, createdAt])
     @@index([createdAt])
 }
+
+// Notification générique envoyée à un utilisateur (like, commentaire, demande
+// d'ami, message, etc.). targetType/targetId pointent vers l'entité concernée,
+// sur le même principe que Report/ModerationLog : pas de FK pour ne pas
+// bloquer la suppression de l'entité cible.
+model Notification {
+    id Int @id @default(autoincrement())
+    userId Int
+    type String
+    content String
+    targetType String?
+    targetId Int?
+    link String?
+    isRead Boolean @default(false)
+    createdAt DateTime @default(now())
+
+    @@index([userId, createdAt])
+    @@index([userId, isRead])
+}
