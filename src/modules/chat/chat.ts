@@ -2,6 +2,7 @@ import { prisma } from '../../config/db.js';
 import { areFriends, findRelation } from '../friends/friends.js';
 import { getIO } from '../../sockets/io.js';
 import { MEDIA_URL_PATTERN } from './chat.validation.js';
+import { createNotification } from '../notifications/notifications.js';
 import type {
     ConversationDetail,
     ConversationMember,
@@ -553,6 +554,26 @@ export async function sendMessage(
     ]);
 
     broadcast(conversationId, 'new_message', message);
+
+    // Notifie les autres membres (effet secondaire : son échec ne doit pas
+    // faire échouer l'envoi du message, même principe que les mises à jour
+    // secondaires ci-dessus). Le temps réel passe par la room personnelle
+    // `user:<id>`, déjà rejointe dans chat.socket.ts.
+    const others = await prisma.conversationParticipant.findMany({
+        where: { conversationId, userId: { not: userId } },
+        select: { userId: true },
+    });
+    const notificationContent = `${message.sender.username} t'a envoyé un message.`;
+    await Promise.all(
+        others.map(other =>
+            createNotification(other.userId, 'MESSAGE', notificationContent, {
+                targetType: 'CONVERSATION',
+                targetId: conversationId,
+                link: '/chat.html',
+            }).catch(() => undefined),
+        ),
+    );
+
     return message;
 }
 
