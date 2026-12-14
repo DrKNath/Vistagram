@@ -147,3 +147,68 @@ describe('DELETE /api/posts/:id', () => {
         expect(response.status).toBe(200);
     });
 });
+
+describe('PATCH /api/posts/:id', () => {
+    // Chaque test crée son propre post pour ne pas dépendre des blocs précédents.
+    async function createAuthorPost(content: string) {
+        const response = await authorAgent.post('/api/posts').send({ content, visibility: 'public' });
+        return response.body.post.id as number;
+    }
+
+    it('refuse la modification sans authentification', async () => {
+        const postId = await createAuthorPost('Post à modifier sans session');
+
+        const response = await request(app)
+            .patch(`/api/posts/${postId}`)
+            .send({ content: 'Tentative', visibility: 'public' });
+        expect(response.status).toBe(401);
+    });
+
+    it("permet à l'auteur de modifier son propre post", async () => {
+        const postId = await createAuthorPost('Avant modification');
+
+        const response = await authorAgent
+            .patch(`/api/posts/${postId}`)
+            .send({ content: 'Après modification', visibility: 'friends' });
+
+        expect(response.status).toBe(200);
+        expect(response.body.status).toBe('OK');
+        expect(response.body.post.content).toBe('Après modification');
+        expect(response.body.post.visibility).toBe('FRIENDS');
+
+        const reread = await authorAgent.get(`/api/posts/${postId}`);
+        expect(reread.body.post.content).toBe('Après modification');
+    });
+
+    it("refuse la modification d'un post par quelqu'un d'autre que l'auteur", async () => {
+        const postId = await createAuthorPost('Texte original');
+
+        const response = await strangerAgent
+            .patch(`/api/posts/${postId}`)
+            .send({ content: 'Texte piraté', visibility: 'public' });
+
+        expect(response.status).toBe(403);
+        expect(response.body.status).toBe('ERROR');
+
+        const reread = await authorAgent.get(`/api/posts/${postId}`);
+        expect(reread.body.post.content).toBe('Texte original');
+    });
+
+    it('applique les mêmes règles de validation que la création', async () => {
+        const postId = await createAuthorPost('Post à valider');
+
+        const response = await authorAgent
+            .patch(`/api/posts/${postId}`)
+            .send({ content: '   ', visibility: 'public' });
+
+        expect(response.status).toBe(400);
+        expect(response.body.errors).toContain('Le contenu du post est requis.');
+    });
+
+    it('renvoie 404 sur un post inexistant', async () => {
+        const response = await authorAgent
+            .patch('/api/posts/999999999')
+            .send({ content: 'Rien', visibility: 'public' });
+        expect(response.status).toBe(404);
+    });
+});
