@@ -1,4 +1,5 @@
 import { prisma } from '../../config/db.js';
+import { extractHashtags } from '../hashtags/hashtags.rules.js';
 import type { CreatePostInput, PostResponse } from './posts.types.js';
 
 export class PostsError extends Error {
@@ -46,6 +47,12 @@ export class PostsService {
                 mediaUrl: input.mediaUrl ?? null,
                 visibility: input.visibility.toUpperCase(),
                 userId,
+                // Même opération que le post : jamais de post enregistré sans ses hashtags.
+                hashtags: {
+                    create: extractHashtags(input.content).map((name) => ({
+                        hashtag: { connectOrCreate: { where: { name }, create: { name } } },
+                    })),
+                },
             },
             include: { user: { select: AUTHOR_SELECT } },
         });

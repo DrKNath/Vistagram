@@ -1,18 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import express from 'express';
-import cookieParser from 'cookie-parser';
 import request from 'supertest';
+import { app } from '../../src/app';
 import { prisma } from '../../src/config/db';
 import { registerUser, signToken } from '../../src/modules/auth/auth';
-import { hashtagsRouter } from '../../src/modules/hashtags/hashtags.routes';
 import { syncPostHashtags } from '../../src/modules/hashtags/hashtags';
-
-// Le routeur n'est pas encore branché dans src/app.ts (fichier hors de ma
-// liste) : on le monte sur une petite app de test, avec les mêmes middlewares.
-const app = express();
-app.use(express.json());
-app.use(cookieParser());
-app.use('/api/hashtags', hashtagsRouter);
 
 const alice = { email: 'test.hashtags.alice@vistagram.local', username: 'test_hashtags_alice', password: 'motdepasse123' };
 const bob = { email: 'test.hashtags.bob@vistagram.local', username: 'test_hashtags_bob', password: 'motdepasse123' };
@@ -70,6 +61,64 @@ describe('authentification', () => {
         for (const url of ['/api/hashtags/trending', `/api/hashtags/search?q=${P}`, `/api/hashtags/${P}a/posts`]) {
             expect((await request(app).get(url)).status).toBe(401);
         }
+    });
+});
+
+describe('POST /api/posts : extraction des hashtags', () => {
+    /** Publie par la vraie route, comme le fait le site. */
+    function publishAs(userId: number, content: string, visibility: 'public' | 'friends' = 'public') {
+        return request(app)
+            .post('/api/posts')
+            .set('Cookie', `token=${signToken(userId)}`)
+            .send({ content, visibility });
+    }
+
+    async function tagsOf(postId: number) {
+        const links = await prisma.postHashtag.findMany({ where: { postId }, include: { hashtag: true } });
+        return links.map((l) => l.hashtag.name).sort();
+    }
+
+    it('enregistre les hashtags du texte, normalisés et sans doublon', async () => {
+        const response = await publishAs(aliceId, `Sortie #${P}Neige #${P}neige et #${P}été`);
+
+        expect(response.status).toBe(201);
+        expect(await tagsOf(response.body.post.id)).toEqual([`${P}neige`, `${P}été`]);
+    });
+
+    it('réutilise un hashtag déjà existant', async () => {
+        const first = await publishAs(aliceId, `#${P}commun`);
+        const second = await publishAs(bobId, `#${P}Commun`);
+
+        expect(first.status).toBe(201);
+        expect(second.status).toBe(201);
+        expect(await prisma.hashtag.count({ where: { name: `${P}commun` } })).toBe(1);
+    });
+
+    it('crée normalement une publication sans hashtag', async () => {
+        const response = await publishAs(aliceId, 'Aucun mot-clé ici');
+
+        expect(response.status).toBe(201);
+        expect(await tagsOf(response.body.post.id)).toEqual([]);
+    });
+
+    it('rend la publication visible dans les tendances et la page du hashtag', async () => {
+        const created = await publishAs(aliceId, `#${P}direct`);
+
+        const trending = await getAs(bobId, '/api/hashtags/trending?limit=50');
+        expect(trending.body.hashtags).toContainEqual(
+            expect.objectContaining({ name: `${P}direct`, postCount: 1 }),
+        );
+        const posts = await getAs(bobId, `/api/hashtags/${P}direct/posts`);
+        expect(posts.body.posts.map((p: { id: number }) => p.id)).toEqual([created.body.post.id]);
+    });
+
+    it('garde une publication « amis » hors des tendances et cachée aux inconnus', async () => {
+        await publishAs(aliceId, `#${P}entreamis`, 'friends');
+
+        const trending = await getAs(carolId, '/api/hashtags/trending?limit=50');
+        expect(trending.body.hashtags.map((h: { name: string }) => h.name)).not.toContain(`${P}entreamis`);
+        const posts = await getAs(carolId, `/api/hashtags/${P}entreamis/posts`);
+        expect(posts.body.posts).toEqual([]);
     });
 });
 
