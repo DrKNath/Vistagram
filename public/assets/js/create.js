@@ -10,6 +10,7 @@
   const photoOptions = document.getElementById('photo-options');
   const content = document.getElementById('post-content');
   const blur = document.getElementById('blur');
+  const brightness = document.getElementById('brightness');
   const format = document.getElementById('image-format');
   const message = document.getElementById('publish-message');
   const previewError = document.getElementById('preview-error');
@@ -19,15 +20,20 @@
   let file;
   let objectUrl;
   let filter = '';
+  let rotate = 0;
   let pending = false;
   let dirty = false;
   let uploaded;
-  function options() { return { ...formats[format.value], filter, blur: Number(blur.value) }; }
+  // Le serveur attend la luminosité dans le champ « modulate » (option Sharp).
+  function options() { return { ...formats[format.value], filter, blur: Number(blur.value), rotate, modulate: Number(brightness.value) }; }
   function isImage() { return Boolean(file?.type.startsWith('image/')); }
   function updatePreview() {
     document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
     document.getElementById('selected-filter-name').textContent = { '': 'Original', grayscale: 'Noir & blanc', sepia: 'Sépia' }[filter];
     document.getElementById('blur-value').textContent = Number(blur.value).toLocaleString('fr-FR');
+    document.querySelectorAll('[data-rotate]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.rotate) === rotate)));
+    document.getElementById('rotate-value').textContent = `${rotate}°`;
+    document.getElementById('brightness-value').textContent = Number(brightness.value).toLocaleString('fr-FR');
     const preset = formats[format.value];
     if (isImage() && preset.width) {
       stage.dataset.crop = format.value;
@@ -35,9 +41,18 @@
     } else { delete stage.dataset.crop; stage.style.aspectRatio = ''; }
     // CSS gives immediate feedback. Sharp processes the original file once on upload.
     const ratio = image.naturalWidth ? (image.clientWidth / image.naturalWidth) : 1;
-    image.style.filter = `${filter === 'grayscale' ? 'grayscale(1)' : filter === 'sepia' ? 'sepia(1)' : ''} blur(${Number(blur.value) * ratio}px)`;
+    image.style.filter = `${filter === 'grayscale' ? 'grayscale(1)' : filter === 'sepia' ? 'sepia(1)' : ''} blur(${Number(blur.value) * ratio}px) brightness(${Number(brightness.value)})`;
+    // Rotation : à 90° ou 270°, l'image prend les dimensions inversées du cadre
+    // avant de tourner, pour tenir dans l'aperçu (comme Sharp, qui tourne avant de recadrer).
+    const sideways = rotate === 90 || rotate === 270;
+    image.style.transform = rotate ? `rotate(${rotate}deg)` : '';
+    image.style.flex = sideways ? 'none' : '';
+    image.style.maxWidth = sideways ? 'none' : '';
+    image.style.maxHeight = sideways ? 'none' : '';
+    image.style.width = sideways ? `${stage.clientHeight}px` : '';
+    image.style.height = sideways ? `${stage.clientWidth}px` : '';
   }
-  function reset() { filter = ''; blur.value = '0'; format.value = 'original'; updatePreview(); }
+  function reset() { filter = ''; rotate = 0; blur.value = '0'; brightness.value = '1'; format.value = 'original'; updatePreview(); }
   function releaseMedia() {
     video.pause();
     video.removeAttribute('src');
@@ -103,6 +118,9 @@
   });
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => { filter = button.dataset.filter; dirty = true; updatePreview(); }));
   blur.addEventListener('input', () => { dirty = true; updatePreview(); });
+  document.querySelectorAll('[data-rotate]').forEach(button => button.addEventListener('click', () => { rotate = Number(button.dataset.rotate); dirty = true; updatePreview(); }));
+  brightness.addEventListener('input', () => { dirty = true; updatePreview(); });
+  window.addEventListener('resize', () => { if (rotate) updatePreview(); });
   format.addEventListener('change', () => { dirty = true; updatePreview(); });
   document.getElementById('reset-filters').addEventListener('click', reset);
   document.getElementById('text-only').addEventListener('click', () => content.focus());
