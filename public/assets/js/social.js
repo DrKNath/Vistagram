@@ -224,12 +224,126 @@ const VSocial = (() => {
     content.append(text('p', post.content, 'post-caption'));
     const actions = document.createElement('div');
     actions.className = 'post-actions';
-    for (const [label, glyph] of [['J’aime · bientôt disponible', 'heart'], ['Commentaires · bientôt disponibles', 'chat']]) {
-      const control = button(label, glyph, 'post-action');
-      control.disabled = true;
-      actions.append(control);
-    }
-    actions.append(text('span', 'Réactions bientôt disponibles', 'reactions-note'));
+    // J'aime : like / unlike avec compteur (routes POST et DELETE /api/posts/:id/like).
+    let liked = post.likedByMe === true;
+    let likesCount = Number.isInteger(post.likesCount) ? post.likesCount : 0;
+    const like = button('J’aime', 'heart', 'post-action post-like');
+    const likeCount = text('span', '', 'post-count');
+    like.append(likeCount);
+    const showLike = () => {
+      like.classList.toggle('is-liked', liked);
+      like.setAttribute('aria-pressed', String(liked));
+      const label = (liked ? 'Je n’aime plus' : 'J’aime') + ' · ' + likesCount + ' j’aime';
+      like.setAttribute('aria-label', label);
+      like.title = label;
+      likeCount.textContent = String(likesCount);
+    };
+    showLike();
+    like.addEventListener('click', async () => {
+      if (demo) { toast('Aperçu : connecte-toi pour aimer une publication.'); return; }
+      like.disabled = true;
+      try {
+        const result = await request('/api/posts/' + encodeURIComponent(post.id) + '/like', { method: liked ? 'DELETE' : 'POST' });
+        liked = result.like.liked;
+        likesCount = result.like.likesCount;
+        showLike();
+      } catch (error) { toast(error.message); }
+      finally { like.disabled = false; }
+    });
+    // Commentaires : afficher, ajouter, supprimer les siens.
+    let commentsCount = Number.isInteger(post.commentsCount) ? post.commentsCount : 0;
+    const toggleComments = button('Commentaires', 'chat', 'post-action post-comments-toggle');
+    const commentCount = text('span', '', 'post-count');
+    toggleComments.append(commentCount);
+    toggleComments.setAttribute('aria-expanded', 'false');
+    const showCommentCount = () => {
+      const label = 'Commentaires · ' + commentsCount;
+      toggleComments.setAttribute('aria-label', label);
+      toggleComments.title = label;
+      commentCount.textContent = String(commentsCount);
+    };
+    showCommentCount();
+    actions.append(like, toggleComments);
+    const commentsSection = document.createElement('section');
+    commentsSection.className = 'post-comments';
+    commentsSection.setAttribute('aria-label', 'Commentaires');
+    commentsSection.hidden = true;
+    const commentsList = document.createElement('ul');
+    commentsList.className = 'comment-list';
+    const commentsError = text('p', '', 'form-message');
+    commentsError.setAttribute('role', 'status');
+    commentsError.tabIndex = -1;
+    commentsError.hidden = true;
+    const commentForm = document.createElement('form');
+    commentForm.className = 'comment-form';
+    const commentInput = document.createElement('input');
+    commentInput.type = 'text';
+    commentInput.maxLength = 2000;
+    commentInput.required = true;
+    commentInput.placeholder = 'Ajouter un commentaire…';
+    commentInput.setAttribute('aria-label', 'Ajouter un commentaire');
+    const commentSend = text('button', 'Publier', 'button button-primary comment-send');
+    commentSend.type = 'submit';
+    commentForm.append(commentInput, commentSend);
+    commentsSection.append(commentsList, commentsError, commentForm);
+    const commentsUrl = '/api/posts/' + encodeURIComponent(post.id) + '/comments';
+    const renderComment = comment => {
+      const item = document.createElement('li');
+      item.className = 'comment';
+      const writer = comment.user && typeof comment.user.username === 'string' ? comment.user : { id: comment.userId, username: 'Compte supprimé' };
+      item.append(text('strong', writer.username, 'comment-author'), text('span', comment.content, 'comment-text'));
+      if (currentUser && writer.id === currentUser.id) {
+        const remove = button('Supprimer mon commentaire', 'trash', 'comment-delete icon-button');
+        remove.addEventListener('click', async () => {
+          remove.disabled = true;
+          try {
+            await request(commentsUrl + '/' + encodeURIComponent(comment.id), { method: 'DELETE' });
+            item.remove();
+            commentsCount = Math.max(0, commentsCount - 1);
+            showCommentCount();
+            if (!commentsList.children.length) commentsList.append(text('li', 'Aucun commentaire pour l’instant.', 'comment-empty'));
+          } catch (error) { remove.disabled = false; Vistagram.message(commentsError, error.message); }
+        });
+        item.append(remove);
+      }
+      return item;
+    };
+    let commentsLoaded = false;
+    const loadComments = async () => {
+      commentsList.replaceChildren(text('li', 'Chargement des commentaires…', 'comment-empty'));
+      try {
+        const result = await request(commentsUrl);
+        const comments = Array.isArray(result.comments) ? result.comments : [];
+        commentsList.replaceChildren(...comments.map(renderComment));
+        if (!comments.length) commentsList.append(text('li', 'Aucun commentaire pour l’instant.', 'comment-empty'));
+        commentsCount = comments.length;
+        showCommentCount();
+        commentsLoaded = true;
+      } catch (error) { commentsList.replaceChildren(); Vistagram.message(commentsError, error.message); }
+    };
+    toggleComments.addEventListener('click', () => {
+      if (demo) { toast('Aperçu : connecte-toi pour lire et écrire des commentaires.'); return; }
+      commentsSection.hidden = !commentsSection.hidden;
+      toggleComments.setAttribute('aria-expanded', String(!commentsSection.hidden));
+      if (!commentsSection.hidden && !commentsLoaded) loadComments();
+      if (!commentsSection.hidden) commentInput.focus();
+    });
+    commentForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const value = commentInput.value.trim();
+      if (!value) { commentInput.focus(); return; }
+      commentsError.hidden = true;
+      Vistagram.busy(commentSend, true, 'Envoi…');
+      try {
+        const result = await request(commentsUrl, { method: 'POST', body: JSON.stringify({ content: value }) });
+        commentsList.querySelector('.comment-empty')?.remove();
+        commentsList.append(renderComment(result.comment));
+        commentsCount += 1;
+        showCommentCount();
+        commentInput.value = '';
+      } catch (error) { Vistagram.message(commentsError, error.message); }
+      finally { Vistagram.busy(commentSend, false); }
+    });
     const share = button('Copier le lien de la publication', 'arrow', 'post-action post-share');
     share.addEventListener('click', async () => {
       const url = link('feed.html?post=' + encodeURIComponent(post.id));
@@ -242,7 +356,7 @@ const VSocial = (() => {
       }
     });
     actions.append(share);
-    content.append(actions);
+    content.append(actions, commentsSection);
     article.append(content);
     return article;
   }
