@@ -42,4 +42,36 @@ export class UsersService {
             },
         });
     }
+
+    static async deleteAccount(id: number) {
+        return prisma.$transaction(async tx => {
+            const memberships = await tx.conversationParticipant.findMany({
+                where: { userId: id },
+                select: { conversationId: true, conversation: { select: { isGroup: true } } },
+            });
+            const deleted = await tx.user.deleteMany({ where: { id } });
+            if (!deleted.count) return false;
+
+            // Les notifications ne sont pas reliées à User par une clé étrangère.
+            await tx.notification.deleteMany({ where: { userId: id } });
+
+            for (const { conversationId, conversation } of memberships) {
+                const remaining = await tx.conversationParticipant.findMany({
+                    where: { conversationId },
+                    orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }],
+                    select: { id: true, role: true },
+                });
+                if (!remaining.length) {
+                    await tx.conversation.delete({ where: { id: conversationId } });
+                } else if (conversation.isGroup && !remaining.some(member => member.role === 'ADMIN')) {
+                    await tx.conversationParticipant.update({
+                        where: { id: remaining[0].id },
+                        data: { role: 'ADMIN' },
+                    });
+                }
+            }
+
+            return true;
+        });
+    }
 }
