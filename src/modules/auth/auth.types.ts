@@ -5,7 +5,7 @@ export interface JwtPayload {
     authVersion?: number;
 }
 
-export type PublicUser = Omit<User, 'password'>;
+export type PublicUser = Omit<User, 'password' | 'passwordResetTokenHash' | 'passwordResetExpiresAt'>;
 
 export interface RegisterInput {
     email: string;
