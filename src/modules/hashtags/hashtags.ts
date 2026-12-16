@@ -122,8 +122,9 @@ export async function listPostsByHashtag(
 /**
  * Remplace les hashtags d'une publication par ceux trouvés dans son texte.
  *
- * À appeler par le module posts après création ou modification d'une
- * publication (vague suivante, avec Ensi). Aucune route ne l'expose.
+ * La création d'une publication enregistre déjà ses hashtags (posts.service.ts).
+ * Cette fonction sert à les recalculer quand le texte change ; la modification
+ * d'une publication ne l'appelle pas encore.
  *
  * @param postId Publication concernée.
  * @param content Texte de la publication.
