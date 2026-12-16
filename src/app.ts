@@ -14,6 +14,7 @@ import { friendsRouter } from './modules/friends/friends.routes.js';
 import { chatRouter } from './modules/chat/chat.routes.js';
 import { likesRouter } from './modules/likes/likes.routes.js';
 import { hashtagsRouter } from './modules/hashtags/hashtags.routes.js';
+import { notificationsRouter } from './modules/notifications/notifications.routes.js';
 
 
 
@@ -38,6 +39,7 @@ app.use('/api/posts', postsRouter);
 app.use('/api/friends', friendsRouter);
 app.use('/api/chat', chatRouter);
 app.use('/api/hashtags', hashtagsRouter);
+app.use('/api/notifications', notificationsRouter);
 
 
 app.use('/api/posts/:postId/comments', commentsRouter);

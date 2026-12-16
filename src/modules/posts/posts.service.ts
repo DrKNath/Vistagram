@@ -27,6 +27,25 @@ type PostWithAuthor = {
     user: { id: number; username: string; avatar: string | null };
 };
 
+// Publication du fil enrichie des compteurs d'interactions (lecture du fil uniquement)
+export type FeedPostResponse = PostResponse & {
+    likesCount: number;
+    likedByMe: boolean;
+    commentsCount: number;
+};
+
+/** Fonction pure : ajoute les likes, « déjà liké » et le nombre de commentaires à une publication du fil. */
+export function toFeedPostResponse(
+    post: PostWithAuthor & { _count: { likes: number; comments: number }; likes: { id: number }[] },
+): FeedPostResponse {
+    return {
+        ...toPostResponse(post),
+        likesCount: post._count.likes,
+        likedByMe: post.likes.length > 0,
+        commentsCount: post._count.comments,
+    };
+}
+
 function toPostResponse(post: PostWithAuthor): PostResponse {
     return {
         id: post.id,
@@ -75,7 +94,7 @@ export class PostsService {
     }
 
     // Fil d'actualité : posts publics + posts "amis" des amis du viewer + ses propres posts
-    static async getFeed(viewerId: number): Promise<PostResponse[]> {
+    static async getFeed(viewerId: number): Promise<FeedPostResponse[]> {
         const friendIds = await PostsService.getFriendIds(viewerId);
 
         const posts = await prisma.post.findMany({
@@ -88,10 +107,14 @@ export class PostsService {
                 ],
             },
             orderBy: { createdAt: 'desc' },
-            include: { user: { select: AUTHOR_SELECT } },
+            include: {
+                user: { select: AUTHOR_SELECT },
+                _count: { select: { likes: true, comments: true } },
+                likes: { where: { userId: viewerId }, select: { id: true } },
+            },
         });
 
-        return posts.map(toPostResponse);
+        return posts.map(toFeedPostResponse);
     }
 
     // Lecture d'un post précis, avec vérification de la visibilité

@@ -7,6 +7,7 @@
   const message = document.getElementById('profile-message');
   const edit = document.getElementById('edit-profile-btn');
   const cancel = document.getElementById('cancel-edit-btn');
+  const avatarInput = document.getElementById('edit-avatar');
   const submit = form.querySelector('[type="submit"]');
   const tabs = [...document.querySelectorAll('[data-profile-tab]')];
   let saving = false;
@@ -47,6 +48,7 @@
       selectTab('info');
       document.getElementById('edit-username').value = user.username;
       document.getElementById('edit-bio').value = user.bio || '';
+      avatarInput.value = '';
       document.getElementById('edit-username').focus();
     }
   }
@@ -57,10 +59,20 @@
     if (saving || !form.reportValidity()) return;
     const payload = { username: document.getElementById('edit-username').value.trim(), bio: document.getElementById('edit-bio').value.trim() };
     if (payload.username.length < 3) { Vistagram.message(message, 'Ton pseudo doit contenir au moins 3 caractères.'); return; }
+    const avatarFile = avatarInput.files[0];
+    if (avatarFile && VSocial.demo) { Vistagram.message(message, 'Connecte-toi à ton compte pour changer ta photo de profil.'); return; }
     saving = true;
     cancel.disabled = true;
-    Vistagram.busy(submit, true, 'Enregistrement…');
     try {
+      if (avatarFile) {
+        Vistagram.busy(submit, true, 'Envoi de la photo…');
+        const data = new FormData();
+        data.append('file', avatarFile);
+        const uploaded = await VSocial.request('/api/media/uploads', { method: 'POST', body: data, timeoutMs: 120000 });
+        if (!uploaded.mediaUrl) throw new Error('La photo n’a pas pu être envoyée.');
+        payload.avatar = uploaded.mediaUrl;
+      }
+      Vistagram.busy(submit, true, 'Enregistrement…');
       const result = VSocial.demo ? { user: payload } : await VSocial.request('/api/users/me', { method: 'PATCH', body: JSON.stringify(payload) });
       if (!result.user) throw new Error('La modification n’a pas été confirmée.');
       user = { ...user, ...result.user };
@@ -82,6 +94,37 @@
       location.href = 'login.html';
     } catch (error) { Vistagram.message(document.getElementById('logout-message'), error.message); }
     finally { Vistagram.busy(logout, false); }
+  });
+
+  const deleteAccountBtn = document.getElementById('delete-account-btn');
+  const deleteAccountDialog = document.getElementById('confirm-delete-account');
+  let deletingAccount = false;
+  deleteAccountBtn.addEventListener('click', () => {
+    if (deletingAccount) return;
+    deleteAccountDialog.querySelector('.form-message').hidden = true;
+    deleteAccountDialog.showModal();
+  });
+  deleteAccountDialog.querySelector('[data-cancel-delete-account]').addEventListener('click', () => {
+    if (!deletingAccount) deleteAccountDialog.close();
+  });
+  deleteAccountDialog.addEventListener('cancel', event => { if (deletingAccount) event.preventDefault(); });
+  deleteAccountDialog.querySelector('[data-confirm-delete-account]').addEventListener('click', async () => {
+    if (deletingAccount) return;
+    if (VSocial.demo) { Vistagram.message(deleteAccountDialog.querySelector('.form-message'), 'Connecte-toi à ton compte pour le supprimer.'); return; }
+    deletingAccount = true;
+    const confirmBtn = deleteAccountDialog.querySelector('[data-confirm-delete-account]');
+    const cancelBtn = deleteAccountDialog.querySelector('[data-cancel-delete-account]');
+    cancelBtn.disabled = true;
+    Vistagram.busy(confirmBtn, true, 'Suppression…');
+    try {
+      await VSocial.request('/api/users/me', { method: 'DELETE' });
+      location.href = 'login.html';
+    } catch (error) {
+      Vistagram.message(deleteAccountDialog.querySelector('.form-message'), error.message);
+      deletingAccount = false;
+      cancelBtn.disabled = false;
+      Vistagram.busy(confirmBtn, false);
+    }
   });
   render();
   if (location.hash === '#mes-informations' || location.hash === '#apparence') selectTab('info');

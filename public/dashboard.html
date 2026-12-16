@@ -308,6 +308,10 @@
                   </dl>
                   <form id="profile-form" class="profile-form" hidden>
                     <div class="field">
+                      <label for="edit-avatar">Photo de profil</label
+                      ><input type="file" id="edit-avatar" accept="image/*" />
+                    </div>
+                    <div class="field">
                       <label for="edit-username">Nom d’utilisateur</label
                       ><input
                         type="text"
@@ -378,6 +382,16 @@
                     tabindex="-1"
                     hidden
                   ></p>
+                  <div class="security-footer">
+                    <button
+                      class="button button-danger"
+                      id="delete-account-btn"
+                      type="button"
+                    >
+                      <span data-icon="trash" aria-hidden="true"></span>Supprimer
+                      mon compte
+                    </button>
+                  </div>
                 </section>
                 <section class="panel" id="apparence">
                   <div class="panel-heading">
@@ -452,6 +466,30 @@
           Garder</button
         ><button class="button button-danger" type="button" data-confirm-delete>
           Supprimer
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="confirm-delete-account"
+      class="small-dialog"
+      aria-labelledby="delete-account-title"
+    >
+      <h2 id="delete-account-title">Supprimer ton compte ?</h2>
+      <p>Cette action est définitive : ton profil, tes publications et tes messages seront supprimés. Impossible de revenir en arrière.</p>
+      <p class="form-message" role="status" tabindex="-1" hidden></p>
+      <div class="dialog-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          data-cancel-delete-account
+        >
+          Garder mon compte</button
+        ><button
+          class="button button-danger"
+          type="button"
+          data-confirm-delete-account
+        >
+          Supprimer définitivement
         </button>
       </div>
     </dialog>

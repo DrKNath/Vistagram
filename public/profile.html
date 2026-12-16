@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profil — Vistagram</title><link rel="stylesheet" href="/assets/css/moderation.css"></head><body class="mod-page"><header class="mod-header"><a class="mod-brand" href="/dashboard.html">Vistagram</a><a href="/feed.html">Fil d’actualité</a></header><main><article class="mod-card"><h1 id="username">Profil</h1><p id="message" role="status">Chargement…</p><button id="report-user" hidden data-report-type="USER">Signaler cet utilisateur</button></article></main><script src="/assets/js/common.js"></script><script src="/assets/js/reporting.js"></script><script>
+<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profil — Vistagram</title><link rel="stylesheet" href="/assets/css/moderation.css"></head><body class="mod-page"><header class="mod-header"><a class="mod-brand" href="/dashboard.html">Vistagram</a><a href="/feed.html">Fil d’actualité</a></header><main><article class="mod-card"><h1 id="username">Profil</h1><p id="message" role="status">Chargement…</p><button id="report-user" hidden data-report-type="USER">Signaler cet utilisateur</button></article><section id="posts-section" hidden><h2>Publications</h2><div id="posts-grid"></div><p id="posts-empty" hidden>Ce compte n’a aucune publication visible pour toi.</p></section></main><script src="/assets/js/common.js"></script><script src="/assets/js/reporting.js"></script><script>
 (async () => {
     const id = new URLSearchParams(location.search).get('id');
     const message = document.getElementById('message');
@@ -10,6 +10,30 @@
         message.textContent = 'Membre depuis le ' + new Date(user.createdAt).toLocaleDateString('fr-FR');
         const button = document.getElementById('report-user');
         button.dataset.reportId = user.id; button.hidden = user.id === me.id;
+
+        const { posts } = await Vistagram.api('/api/posts');
+        const theirs = posts.filter(post => post.author.id === user.id);
+        const grid = document.getElementById('posts-grid');
+        for (const post of theirs) {
+            const card = document.createElement('article');
+            card.className = 'mod-card';
+            if (post.mediaUrl) {
+                const isVideo = /\.(mp4|webm|mov)$/i.test(post.mediaUrl);
+                const mediaEl = document.createElement(isVideo ? 'video' : 'img');
+                mediaEl.src = '/' + post.mediaUrl;
+                mediaEl.style.maxWidth = '100%';
+                if (isVideo) mediaEl.controls = true; else mediaEl.alt = '';
+                card.append(mediaEl);
+            }
+            if (post.content) {
+                const p = document.createElement('p');
+                p.textContent = post.content;
+                card.append(p);
+            }
+            grid.append(card);
+        }
+        document.getElementById('posts-section').hidden = false;
+        document.getElementById('posts-empty').hidden = theirs.length !== 0;
     } catch (error) { message.textContent = error.message; }
 })();
 </script></body></html>
