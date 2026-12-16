@@ -10,6 +10,7 @@ import {
     toPublicStatus,
     toRelationStatus,
 } from './friends.rules.js';
+import { createNotification } from '../notifications/notifications.js';
 import type {
     FriendSuggestion,
     FriendSummary,
@@ -138,6 +139,17 @@ export async function sendRequest(actorId: number, targetId: number): Promise<Re
     const row = await prisma.friendship.create({
         data: { userId: actorId, friendId: targetId, status: 'PENDING' },
     });
+
+    // Effet secondaire : l'échec de la notification ne doit pas faire
+    // échouer la demande d'ami elle-même (même principe que chat.ts).
+    const actor = await prisma.user.findUnique({ where: { id: actorId }, select: { username: true } });
+    await createNotification(
+        targetId,
+        'FRIEND_REQUEST',
+        `${actor?.username ?? 'Un utilisateur'} t'a envoyé une demande d'ami.`,
+        { targetType: 'USER', targetId: actorId, link: '/friends.html' },
+    ).catch(() => undefined);
+
     return toRelation(row);
 }
 

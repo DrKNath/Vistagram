@@ -44,6 +44,11 @@ let eveId: number;
 
 /** Supprime les comptes de test et leurs relations. */
 async function cleanup() {
+    const testUsers = await prisma.user.findMany({ where: { email: { in: EMAILS } }, select: { id: true } });
+    const testUserIds = testUsers.map((user) => user.id);
+    if (testUserIds.length > 0) {
+        await prisma.notification.deleteMany({ where: { userId: { in: testUserIds } } });
+    }
     await prisma.friendship.deleteMany({
         where: {
             OR: [
@@ -81,6 +86,11 @@ beforeEach(async () => {
             ],
         },
     });
+    // sendRequest crée désormais une notification : la vider aussi, sinon les
+    // tests sur les notifications hériteraient de celles des tests précédents.
+    await prisma.notification.deleteMany({
+        where: { userId: { in: [aliceId, bobId, carolId, daveId, eveId] } },
+    });
 });
 
 afterAll(async () => {
@@ -105,6 +115,21 @@ describe('POST /api/friends', () => {
         expect(response.body.friendship.status).toBe('pending');
         expect(response.body.friendship.userId).toBe(aliceId);
         expect(response.body.friendship.friendId).toBe(bobId);
+    });
+
+    it('notifie le destinataire d\'une nouvelle demande d\'ami', async () => {
+        const agent = await loginAs(alice);
+        await agent.post('/api/friends').send({ targetUserId: bobId });
+
+        const notifications = await prisma.notification.findMany({
+            where: { userId: bobId },
+            orderBy: { createdAt: 'desc' },
+        });
+
+        expect(notifications[0].type).toBe('FRIEND_REQUEST');
+        expect(notifications[0].content).toContain(alice.username);
+        expect(notifications[0].targetType).toBe('USER');
+        expect(notifications[0].targetId).toBe(aliceId);
     });
 
     it('refuse un corps sans targetUserId', async () => {

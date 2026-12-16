@@ -43,6 +43,7 @@ async function cleanup() {
     });
     const ids = users.map(u => u.id);
 
+    await prisma.notification.deleteMany({ where: { userId: { in: ids } } });
     await prisma.message.deleteMany({ where: { senderId: { in: ids } } });
     await prisma.conversationParticipant.deleteMany({ where: { userId: { in: ids } } });
     await prisma.conversation.deleteMany({ where: { participants: { none: {} } } });
@@ -80,6 +81,7 @@ beforeAll(async () => {
 beforeEach(async () => {
     // Chaque test repart sans conversation ni amitié entre les quatre comptes.
     const ids = [aliceId, bobId, carolId, daveId];
+    await prisma.notification.deleteMany({ where: { userId: { in: ids } } });
     await prisma.message.deleteMany({ where: { senderId: { in: ids } } });
     await prisma.conversationParticipant.deleteMany({ where: { userId: { in: ids } } });
     await prisma.conversation.deleteMany({ where: { participants: { none: {} } } });
@@ -269,6 +271,45 @@ describe('messages', () => {
         expect(history.body.messages).toHaveLength(2);
         expect(history.body.messages[0].content).toBe('Premier message');
         expect(history.body.messages[1].content).toBe('Deuxième message');
+    });
+});
+
+describe('notifications', () => {
+    it('notifie le destinataire d\'un nouveau message (conversation à deux)', async () => {
+        await makeFriends(aliceId, bobId);
+        const aliceAgent = await loginAs(alice);
+
+        const created = await aliceAgent.post('/api/chat/conversations').send({ targetUserId: bobId });
+        const conversationId = created.body.conversation.id;
+        await aliceAgent.post(`/api/chat/conversations/${conversationId}/messages`).send({ content: 'Coucou Bob' });
+
+        const bobNotifications = await prisma.notification.findMany({ where: { userId: bobId } });
+        expect(bobNotifications).toHaveLength(1);
+        expect(bobNotifications[0].type).toBe('MESSAGE');
+        expect(bobNotifications[0].content).toContain(alice.username);
+        expect(bobNotifications[0].targetType).toBe('CONVERSATION');
+        expect(bobNotifications[0].targetId).toBe(conversationId);
+
+        // L'auteur du message ne se notifie pas lui-même.
+        const aliceNotifications = await prisma.notification.findMany({ where: { userId: aliceId } });
+        expect(aliceNotifications).toHaveLength(0);
+    });
+
+    it('notifie tous les autres membres d\'un message de groupe', async () => {
+        await makeFriends(aliceId, bobId);
+        await makeFriends(aliceId, carolId);
+        const agent = await loginAs(alice);
+
+        const group = await agent
+            .post('/api/chat/conversations/group')
+            .send({ title: 'Projet SCRUM', participantIds: [bobId, carolId] });
+        const conversationId = group.body.conversation.id;
+
+        await agent.post(`/api/chat/conversations/${conversationId}/messages`).send({ content: 'Réunion à 14h' });
+
+        expect(await prisma.notification.count({ where: { userId: bobId } })).toBe(1);
+        expect(await prisma.notification.count({ where: { userId: carolId } })).toBe(1);
+        expect(await prisma.notification.count({ where: { userId: aliceId } })).toBe(0);
     });
 });
 
