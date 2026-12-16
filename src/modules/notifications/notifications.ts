@@ -2,6 +2,15 @@ import { prisma } from '../../config/db.js';
 import { getIO } from '../../sockets/io.js';
 import type { NotificationResponse, NotificationTarget, NotificationType } from './notifications.types.js';
 
+export class NotificationsError extends Error {
+    status: number;
+
+    constructor(message: string, status = 400) {
+        super(message);
+        this.status = status;
+    }
+}
+
 interface NotificationRow {
     id: number;
     userId: number;
@@ -85,4 +94,34 @@ export async function listNotifications(userId: number, limit: number): Promise<
         take: limit,
     });
     return rows.map(row => toNotificationResponse(row as NotificationRow));
+}
+
+/**
+ * Marque une notification comme lue.
+ *
+ * Le filtre sur `userId` est appliqué en base : sans lui, énumérer les
+ * identifiants permettrait de lire ou de marquer les notifications d'autrui
+ * (même principe que `findOwnRelation` dans le module friends).
+ *
+ * @param userId Destinataire de la notification.
+ * @param notificationId Notification concernée.
+ * @return La notification mise à jour.
+ * @throws {NotificationsError} 404 si elle n'existe pas ou n'appartient pas à `userId`.
+ */
+export async function markAsRead(userId: number, notificationId: number): Promise<NotificationResponse> {
+    const existing = await prisma.notification.findFirst({
+        where: { id: notificationId, userId },
+        select: { id: true },
+    });
+
+    if (!existing) {
+        throw new NotificationsError('Notification introuvable.', 404);
+    }
+
+    const row = await prisma.notification.update({
+        where: { id: notificationId },
+        data: { isRead: true },
+    });
+
+    return toNotificationResponse(row as NotificationRow);
 }
