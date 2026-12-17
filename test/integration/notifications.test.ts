@@ -66,6 +66,52 @@ describe('createNotification', () => {
     });
 });
 
+describe('PATCH /api/notifications/:id/read', () => {
+    it('refuse sans session', async () => {
+        const notification = await createNotification(aliceId, 'MESSAGE', 'Test.');
+        const response = await request(app).patch(`/api/notifications/${notification.id}/read`);
+        expect(response.status).toBe(401);
+    });
+
+    it('marque la notification comme lue', async () => {
+        const notification = await createNotification(aliceId, 'MESSAGE', 'Test.');
+        expect(notification.isRead).toBe(false);
+
+        const response = await request(app)
+            .patch(`/api/notifications/${notification.id}/read`)
+            .set('Cookie', `token=${signToken(aliceId)}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.status).toBe('OK');
+        expect(response.body.notification.isRead).toBe(true);
+    });
+
+    it('refuse un identifiant invalide', async () => {
+        const response = await request(app)
+            .patch('/api/notifications/abc/read')
+            .set('Cookie', `token=${signToken(aliceId)}`);
+        expect(response.status).toBe(400);
+    });
+
+    it('renvoie 404 pour une notification inexistante', async () => {
+        const response = await request(app)
+            .patch('/api/notifications/999999/read')
+            .set('Cookie', `token=${signToken(aliceId)}`);
+        expect(response.status).toBe(404);
+    });
+
+    it('ne permet jamais de marquer la notification d\'un autre compte', async () => {
+        const notification = await createNotification(bobId, 'MESSAGE', 'Pour Bob uniquement.');
+        const response = await request(app)
+            .patch(`/api/notifications/${notification.id}/read`)
+            .set('Cookie', `token=${signToken(aliceId)}`);
+
+        expect(response.status).toBe(404);
+        const stillUnread = await prisma.notification.findUnique({ where: { id: notification.id } });
+        expect(stillUnread?.isRead).toBe(false);
+    });
+});
+
 describe('GET /api/notifications', () => {
     it('renvoie une liste vide au départ', async () => {
         const response = await getAs(aliceId, '/api/notifications');
