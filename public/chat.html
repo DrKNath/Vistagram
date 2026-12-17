@@ -68,11 +68,7 @@
 
         const VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov', '.mkv'];
 
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
+        const MEDIA_PATH = /^uploads\/[\w-]+\.[A-Za-z0-9]+$/;
 
         function isVideoUrl(url) {
             return VIDEO_EXTENSIONS.some((ext) => url.toLowerCase().endsWith(ext));
@@ -88,11 +84,12 @@
             const wrapper = document.createElement('div');
             wrapper.style.marginBottom = '8px';
 
-            // En-tête et texte : construits via innerHTML, mais avec escapeHtml
-            // sur chaque valeur insérée, donc sans risque d'injection.
             const header = document.createElement('div');
-            header.innerHTML = '<strong>' + escapeHtml(message.sender.username) + '</strong> ' +
-                '<small>(' + escapeHtml(time) + ')</small>';
+            const sender = document.createElement('strong');
+            sender.textContent = message.sender.username;
+            const timestamp = document.createElement('small');
+            timestamp.textContent = '(' + time + ')';
+            header.append(sender, ' ', timestamp);
             wrapper.appendChild(header);
 
             if (message.content) {
@@ -102,16 +99,11 @@
                 wrapper.appendChild(p);
             }
 
-            // Média : jamais de concaténation HTML ici. `mediaUrl` est déjà
-            // validé côté serveur (doit correspondre à un fichier produit par
-            // /api/media/uploads), mais on se protège aussi côté page : un
-            // élément créé via createElement puis sa propriété `.src` affectée
-            // ne peut pas injecter de balise ou de script, contrairement à une
-            // concaténation dans du innerHTML.
-            if (message.mediaUrl) {
-                const isVideo = isVideoUrl(message.mediaUrl);
+            const mediaPath = typeof message.mediaUrl === 'string' ? message.mediaUrl.trim() : '';
+            if (MEDIA_PATH.test(mediaPath)) {
+                const isVideo = isVideoUrl(mediaPath);
                 const mediaEl = document.createElement(isVideo ? 'video' : 'img');
-                mediaEl.src = '/' + message.mediaUrl;
+                mediaEl.src = new URL('/' + mediaPath, window.location.origin).href;
                 mediaEl.style.maxWidth = '250px';
                 mediaEl.style.display = 'block';
                 if (isVideo) {
@@ -148,14 +140,18 @@
                     ? (conversation.title || 'Groupe') + ' (' + (conversation.participants.length + 1) + ' membres)'
                     : (other ? other.username : 'Conversation');
                 const preview = conversation.lastMessage
-                    ? escapeHtml(conversation.lastMessage.content || '📎 média')
+                    ? (conversation.lastMessage.content || '📎 média')
                     : '(aucun message)';
                 const unread = conversation.unreadCount > 0 ? ' 🔴 ' + conversation.unreadCount : '';
 
                 const btn = document.createElement('button');
                 btn.style.display = 'block';
                 btn.style.marginBottom = '5px';
-                btn.innerHTML = '<strong>' + escapeHtml(label) + '</strong>' + unread + '<br><small>' + preview + '</small>';
+                const title = document.createElement('strong');
+                title.textContent = label;
+                const summary = document.createElement('small');
+                summary.textContent = preview;
+                btn.append(title, unread, document.createElement('br'), summary);
                 btn.addEventListener('click', () => openConversation(conversation.id));
                 conversationsEl.appendChild(btn);
             });
@@ -198,10 +194,19 @@
                 friendsEl.appendChild(btn);
             });
 
-            groupMembersEl.innerHTML = '<p>Membres à inviter (au moins deux) :</p>' + friends.map((friend) =>
-                '<label style="display:block;"><input type="checkbox" name="member" value="' + friend.id + '" /> ' +
-                escapeHtml(friend.username) + '</label>'
-            ).join('');
+            const prompt = document.createElement('p');
+            prompt.textContent = 'Membres à inviter (au moins deux) :';
+            groupMembersEl.replaceChildren(prompt);
+            friends.forEach((friend) => {
+                const label = document.createElement('label');
+                label.style.display = 'block';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'member';
+                checkbox.value = friend.id;
+                label.append(checkbox, ' ' + friend.username);
+                groupMembersEl.appendChild(label);
+            });
         }
 
         groupForm.addEventListener('submit', async (event) => {
