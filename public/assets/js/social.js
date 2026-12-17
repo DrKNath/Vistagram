@@ -205,7 +205,7 @@ const VSocial = (() => {
               body: JSON.stringify({ content: input.value, visibility: post.visibility.toLowerCase() }),
             });
             post.content = result.post.content;
-            article.querySelector('.post-caption').textContent = post.content;
+            showCaption();
             toast('Ta publication a été modifiée.');
           }
           dialog.close();
@@ -221,7 +221,21 @@ const VSocial = (() => {
     if (media) article.append(media);
     const content = document.createElement('div');
     content.className = 'post-content';
-    content.append(text('p', post.content, 'post-caption'));
+    const caption = text('p', '', 'post-caption');
+    // Les #mots deviennent des liens vers le fil filtré (mêmes règles que hashtags.rules.ts).
+    const showCaption = () => {
+      caption.replaceChildren();
+      let end = 0;
+      for (const match of post.content.matchAll(/(?<![\p{L}\p{N}_&])#([\p{L}\p{N}_]{1,50})(?![\p{L}\p{N}_])/gu)) {
+        const tag = text('a', match[0], 'post-tag');
+        tag.href = link('feed.html?tag=' + encodeURIComponent(match[1].normalize('NFC').toLowerCase()));
+        caption.append(post.content.slice(end, match.index), tag);
+        end = match.index + match[0].length;
+      }
+      caption.append(post.content.slice(end));
+    };
+    showCaption();
+    content.append(caption);
     const actions = document.createElement('div');
     actions.className = 'post-actions';
     // J'aime : like / unlike avec compteur (routes POST et DELETE /api/posts/:id/like).
