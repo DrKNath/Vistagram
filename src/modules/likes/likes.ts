@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/db.js';
 import type { LikeState } from './likes.types.js';
+import { createNotification } from '../notifications/notifications.js';
+import type { NotificationType } from '../notifications/notifications.types.js';
 
 export class LikesError extends Error {
     status: number;
@@ -25,6 +27,34 @@ async function countLikes(postId: number): Promise<number> {
     return prisma.like.count({ where: { postId } });
 }
 
+// 'LIKE' n'est pas encore dans NotificationType (module de Sacha, non modifiable ici) :
+// conversion explicite à retirer quand le type sera ajouté côté notifications.
+const LIKE_NOTIFICATION = 'LIKE' as unknown as NotificationType;
+
+/**
+ * Fonction pure : notification à envoyer à l'auteur d'une publication likée,
+ * ou `null` si l'auteur like sa propre publication.
+ */
+export function likeNotification(actorId: number, actorName: string | undefined, ownerId: number, postId: number) {
+    if (actorId === ownerId) return null;
+    return {
+        userId: ownerId,
+        content: `${actorName ?? 'Un utilisateur'} a aimé ta publication.`,
+        target: { targetType: 'POST', targetId: postId, link: `/feed.html?post=${postId}` },
+    };
+}
+
+/** Prévient l'auteur de la publication ; un échec ne doit pas annuler le like. */
+async function notifyLike(userId: number, postId: number): Promise<void> {
+    const [post, actor] = await Promise.all([
+        prisma.post.findUnique({ where: { id: postId }, select: { userId: true } }),
+        prisma.user.findUnique({ where: { id: userId }, select: { username: true } }),
+    ]);
+    if (!post) return;
+    const notification = likeNotification(userId, actor?.username, post.userId, postId);
+    if (notification) await createNotification(notification.userId, LIKE_NOTIFICATION, notification.content, notification.target);
+}
+
 /** Ajoute le like de `userId` sur `postId`. Un seul like par personne et par publication. */
 export async function addLike(userId: number, postId: number): Promise<LikeState> {
     try {
@@ -33,6 +63,7 @@ export async function addLike(userId: number, postId: number): Promise<LikeState
         if (isDuplicateLike(error)) throw new LikesError('Tu as déjà liké cette publication.', 409);
         throw error;
     }
+    await notifyLike(userId, postId).catch(() => undefined);
     return toLikeState(postId, true, await countLikes(postId));
 }
 
