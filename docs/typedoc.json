@@ -1,0 +1,13 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Vistagram — documentation technique",
+  "entryPoints": ["../src"],
+  "entryPointStrategy": "expand",
+  "exclude": ["**/*.test.ts"],
+  "tsconfig": "../tsconfig.json",
+  "out": "technique",
+  "skipErrorChecking": true,
+  "excludePrivate": true,
+  "readme": "none",
+  "lang": "fr"
+}
