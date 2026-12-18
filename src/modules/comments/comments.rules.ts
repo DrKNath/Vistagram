@@ -8,3 +8,16 @@ export function checkCommentDeletion(
     if (comment.userId !== userId) return { ok: false, status: 403, message: 'Tu ne peux supprimer que tes propres commentaires.' };
     return { ok: true };
 }
+
+/**
+ * Fonction pure : notification à envoyer à l'auteur d'une publication commentée,
+ * ou `null` si l'auteur commente sa propre publication.
+ */
+export function commentNotification(actorId: number, actorName: string | undefined, ownerId: number, postId: number) {
+    if (actorId === ownerId) return null;
+    return {
+        userId: ownerId,
+        content: `${actorName ?? 'Un utilisateur'} a commenté ta publication.`,
+        target: { targetType: 'POST', targetId: postId, link: `/feed.html?post=${postId}` },
+    };
+}
