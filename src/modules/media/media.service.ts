@@ -33,9 +33,11 @@ export class MediaService {
         // 1. Rotation (angle droit uniquement), faite en premier dans une passe
         // séparée : Sharp redimensionne sinon avant de tourner, ce qui
         // inverserait le format choisi (portrait / paysage).
+        // autoOrient() redresse d'abord les photos de téléphone (orientation EXIF),
+        // comme le fait le navigateur dans l'aperçu.
         let image = options.rotate
-            ? sharp(await sharp(buffer).rotate(options.rotate).toBuffer())
-            : sharp(buffer);
+            ? sharp(await sharp(buffer).autoOrient().rotate(options.rotate).toBuffer())
+            : sharp(buffer).autoOrient();
 
         // 2. Redimensionnement
         if (options.width || options.height) {
@@ -60,9 +62,10 @@ export class MediaService {
             image = image.blur(Number(options.blur));
         }
 
-        // 4. Luminosité
+        // 4. Luminosité : multiplication des canaux RVB, identique au
+        // filtre CSS brightness() de l'aperçu (modulate() changeait aussi les teintes).
         if (options.modulate !== undefined && options.modulate !== 1) {
-            image = image.modulate({ brightness: options.modulate });
+            image = image.linear(options.modulate, 0);
         }
 
         // On exporte en JPEG (qualité 80)
