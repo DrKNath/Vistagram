@@ -13,6 +13,23 @@
     <script src="assets/js/social.js" defer></script>
     <script src="assets/js/connections.js" defer></script>
     <script src="assets/js/friends.js" defer></script>
+    <script src="assets/js/notifications.js" defer></script>
+    <style>
+      .notification-center { margin-bottom: 30px; }
+      .notification-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+      .notification-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card, transparent); }
+      .notification-item.is-unread { border-color: var(--accent); background: var(--accent-bg); }
+      .notification-item-icon { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; background: var(--accent-bg); color: var(--accent); }
+      .notification-item-icon svg { width: 17px; height: 17px; }
+      .notification-item-body { flex: 1; min-width: 0; }
+      .notification-item-text { display: block; font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+      a.notification-item-text { text-decoration: none; }
+      a.notification-item-text:hover { text-decoration: underline; }
+      .notification-item.is-unread .notification-item-text { font-weight: 650; }
+      .notification-item-meta { font-size: 10px; color: var(--soft); margin-top: 3px; }
+      .notification-mark { flex-shrink: 0; font-size: 11px; }
+      .notification-empty { font-size: 12px; padding: 8px 0; }
+    </style>
   </head>
   <body class="social-page" data-social data-page="notifications">
     <a class="skip-link" href="#main">Aller au contenu</a>
@@ -180,7 +197,7 @@
               <p class="eyebrow">LES LIENS COMMENCENT ICI.</p>
               <h1>Tes notifications.</h1>
               <p class="muted">
-                De nouvelles personnes souhaitent rejoindre ton cercle.
+                « J’aime », commentaires et demandes d’amis : tout ce qui se passe autour de toi.
               </p>
             </div>
             <a
@@ -192,7 +209,25 @@
             >
           </section>
           <div class="connections-layout">
-            <section class="connections-main" aria-label="Demandes d’amis">
+            <section class="connections-main" aria-label="Notifications et demandes d’amis">
+              <section class="notification-center" aria-labelledby="notification-center-title">
+                <div class="notification-heading">
+                  <span class="notification-heading-icon" data-icon="bell" aria-hidden="true"></span>
+                  <div>
+                    <h2 id="notification-center-title">Activité</h2>
+                    <p data-unread-count>—</p>
+                  </div>
+                  <button type="button" class="icon-button" data-reload-notifications aria-label="Actualiser les notifications">
+                    <span data-icon="refresh" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <p id="notifications-loading" class="muted" role="status">Chargement de tes notifications…</p>
+                <div id="notifications-error" class="connection-error" hidden>
+                  <p role="status"></p>
+                  <button type="button" class="text-link" data-reload-notifications>Réessayer</button>
+                </div>
+                <ul id="notification-list" class="notification-list" aria-live="polite"></ul>
+              </section>
               <div class="notification-heading">
                 <span
                   class="notification-heading-icon"
