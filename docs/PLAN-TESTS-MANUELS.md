@@ -131,6 +131,61 @@ npm run user:role -- modo@test.local MODERATOR
 | **7.10** (chloe) Se connecter. | Connexion acceptée. | |
 | **7.11** (modo) Onglet Journal des actions. | Chaque décision (masquage, réaffichage, bannissement, levée) apparaît avec son auteur, sa date, sa cible et son motif. | |
 
+## 8. J'aime et commentaires
+
+| Étape | Résultat attendu | Résultat obtenu |
+| ----- | ---------------- | --------------- |
+| **8.1** (bob) Sur « Premier test public » d'alice, cliquer sur J'aime. | Le cœur se remplit, le compteur passe à 1. | |
+| **8.2** Recharger la page. | La publication est toujours aimée, compteur à 1. | |
+| **8.3** Cliquer de nouveau sur le cœur. | « Je n'aime plus », le compteur revient à 0. | |
+| **8.4** Ouvrir Commentaires, écrire « Bravo » et valider. | Le commentaire s'affiche avec le pseudo de bob, « Commentaires · 1 ». | |
+| **8.5** (alice) Ouvrir les commentaires de cette publication. | Le commentaire de bob est visible ; alice ne peut pas le supprimer. | |
+| **8.6** (bob) Supprimer son commentaire. | Le commentaire disparaît, le compteur revient à 0. | |
+
+## 9. Hashtags et tendances
+
+| Étape | Résultat attendu | Résultat obtenu |
+| ----- | ---------------- | --------------- |
+| **9.1** (alice) Publier « Sortie au #lac », visibilité Public. | Dans le fil, `#lac` est un lien. | |
+| **9.2** Cliquer sur `#lac`. | Le fil n'affiche que les publications avec #lac ; titre « #lac » et lien « Voir tout le fil ». | |
+| **9.3** Regarder la colonne de droite. | Le bloc « Tendances » contient #lac avec son nombre de publications. | |
+| **9.4** Cliquer sur « Voir tout le fil ». | Toutes les publications reviennent. | |
+| **9.5** Ouvrir `feed.html?tag=inconnu`. | Message « Aucune publication visible ne porte ce hashtag. » | |
+
+## 10. Notifications
+
+| Étape | Résultat attendu | Résultat obtenu |
+| ----- | ---------------- | --------------- |
+| **10.1** (chloe) Envoyer une demande d'ami à alice. (alice) Ouvrir `notifications.html`. | Une notification de demande d'ami de chloe, non lue. | |
+| **10.2** (bob) Aimer et commenter une publication d'alice. (alice) Actualiser les notifications. | « bob a aimé ta publication. » et « bob a commenté ta publication. » | |
+| **10.3** (alice) Aimer et commenter sa propre publication. | Aucune nouvelle notification pour alice. | |
+| **10.4** (bob) Envoyer un message à alice dans le chat. | alice reçoit une notification de nouveau message. | |
+| **10.5** (alice) Cliquer sur « Marquer comme lue » sur une notification, puis recharger. | Le compteur de non lues diminue de 1 et la notification reste « Lue » après rechargement. | |
+| **10.6** Cliquer sur la notification « bob a aimé ta publication. » | La publication concernée s'ouvre. | |
+
+## 11. Profil et retouche
+
+| Étape | Résultat attendu | Résultat obtenu |
+| ----- | ---------------- | --------------- |
+| **11.1** (alice) Ouvrir son profil (`dashboard.html`), modifier le profil et choisir une photo de profil. | La nouvelle photo s'affiche sur le profil et dans le menu. | |
+| **11.2** Ouvrir `create.html`, choisir une photo, tourner de 90°, monter la luminosité, publier. | L'image publiée est tournée et éclaircie comme dans l'aperçu. | |
+| **11.3** Publier une photo prise **en portrait avec un téléphone**. | Elle s'affiche debout dans le fil, pas couchée. | |
+
+## 12. Mot de passe oublié
+
+| Étape | Résultat attendu | Résultat obtenu |
+| ----- | ---------------- | --------------- |
+| **12.1** Sur `login.html`, cliquer sur « Mot de passe oublié ? » et saisir `alice@test.local`. | Sans clé Resend dans `.env` : message « Réinitialisation momentanément indisponible. » Avec une clé : un e-mail de réinitialisation arrive. Préciser le cas testé. | |
+
+## 13. Suppression du compte
+
+| Étape | Résultat attendu | Résultat obtenu |
+| ----- | ---------------- | --------------- |
+| **13.1** Créer un compte `temp@test.local`, publier « À supprimer ». | La publication apparaît dans le fil. | |
+| **13.2** (temp) Profil → « Supprimer mon compte » → « Supprimer définitivement ». | Retour à la page de connexion. | |
+| **13.3** Se reconnecter avec temp. | Connexion refusée. | |
+| **13.4** (alice) Recharger le fil. | « À supprimer » n'apparaît plus. | |
+
 ## Bilan
 
 | Section | Étapes | ✅ | ❌ | ⏭ |
@@ -142,6 +197,12 @@ npm run user:role -- modo@test.local MODERATOR
 | 5. Amis | 11 | | | |
 | 6. Messagerie | 8 | | | |
 | 7. Modération | 11 | | | |
+| 8. J'aime et commentaires | 6 | | | |
+| 9. Hashtags et tendances | 5 | | | |
+| 10. Notifications | 6 | | | |
+| 11. Profil et retouche | 3 | | | |
+| 12. Mot de passe oublié | 1 | | | |
+| 13. Suppression du compte | 4 | | | |
 
 Anomalies relevées (numéro de l'étape, ce qui s'est passé, capture si possible) :
 
