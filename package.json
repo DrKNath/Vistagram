@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --import tsx --watch server.ts",
     "build": "tsc",
+    "prestart": "npm run build && npm run db:push",
     "start": "node dist/server.js",
     "test": "node scripts/run-tests.mjs",
     "test:ui": "node scripts/run-tests.mjs --ui",

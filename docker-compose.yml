@@ -5,6 +5,11 @@ services:
       - "1337:1337"
     env_file:
       - .env
+    # Le conteneur écoute toujours sur 1337, quel que soit PORT dans .env
+    # (3000 pour lancer en local) : ces valeurs remplacent celles de .env.
+    environment:
+      - PORT=1337
+      - SITE_ORIGIN=http://localhost:1337
     volumes:
       # Persiste la base SQLite et les fichiers uploadés entre deux
       # redémarrages/reconstructions du conteneur (sinon tout repart de
