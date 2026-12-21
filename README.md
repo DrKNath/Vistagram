@@ -149,12 +149,12 @@ Le détail de la modération est dans [docs/API-MODERATION.md](docs/API-MODERATI
 
 ## Équipe
 
-| Membre     | Domaines                                                    |
-| ---------- | ----------------------------------------------------------- |
-| drkilleur  | Chef de projet, documentation                               |
-| SachaDias  | Messagerie, infrastructure, notifications, comptes          |
-| Anas Assmy | Modération, sécurité, comptes                               |
-| Ensi       | Réseau social, publications, architecture, qualité et tests |
-| Noé        | Réseau social, design, médias et retouche                   |
-| Adame Bhs  | Interactions sociales, notifications, documentation         |
-| KARAKUS    | Design de l'interface, hashtags et tendances                |
+| Membre                                  | Domaines                                                    |
+| --------------------------------------- | ----------------------------------------------------------- |
+| DrKNath/nath-frch (Nathanaël FRIEDRICH) | Chef de projet, documentation                               |
+| SachaDias (Sacha Dias-Pierot)           | Messagerie, infrastructure, notifications, comptes          |
+| Anas Assmy                              | Modération, sécurité, comptes                               |
+| Ensi Celikovic (Eclkv)                  | Réseau social, publications, architecture, qualité et tests |
+| Noé Coeffic (MOOONSTREEE)               | Réseau social, design, médias et retouche                   |
+| Adame Bouhssine (adame-683)             | Interactions sociales, notifications, documentation         |
+| Yasin Karakus (Yasinktr06)              | Design de l'interface, hashtags et tendances                |
