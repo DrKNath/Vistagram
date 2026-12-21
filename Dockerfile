@@ -4,6 +4,12 @@ FROM node:22-slim
 
 WORKDIR /app
 
+# L'image "slim" n'embarque pas OpenSSL, dont le moteur de Prisma a besoin :
+# sans lui, "prisma db push" échoue au démarrage ("Schema engine error").
+RUN apt-get update -y \
+    && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
+
 # Dépendances d'abord, pour profiter du cache Docker tant que package*.json
 # ne change pas.
 COPY package.json package-lock.json ./
