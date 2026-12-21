@@ -127,14 +127,18 @@ Le détail de la modération est dans [docs/API-MODERATION.md](docs/API-MODERATI
 
 ## Documentation
 
-| Document                                             | Contenu                                      |
-| ---------------------------------------------------- | -------------------------------------------- |
-| [docs/INSTALLATION.md](docs/INSTALLATION.md)         | Installation pas à pas                       |
-| [docs/ANALYSE-RISQUES.md](docs/ANALYSE-RISQUES.md)   | Analyse des risques et exigences de sécurité |
-| [docs/AUDIT-ENTREES.md](docs/AUDIT-ENTREES.md)       | Audit de l'affichage des entrées utilisateur |
-| [docs/API-MODERATION.md](docs/API-MODERATION.md)     | Contrat de l'API de modération               |
-| [docs/GUIDE-MODERATION.md](docs/GUIDE-MODERATION.md) | Guide pas à pas du module de modération      |
-| [docs/VALIDATION.md](docs/VALIDATION.md)             | Règles de validation                         |
+| Document                                                 | Contenu                                                                           |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [docs/INSTALLATION.md](docs/INSTALLATION.md)             | Installation pas à pas                                                            |
+| [docs/UTILISATION.md](docs/UTILISATION.md)               | Utilisation et exploitation : lancement, configuration, rôles, données, dépannage |
+| [docs/GUIDE-UTILISATEUR.md](docs/GUIDE-UTILISATEUR.md)   | Guide de l'utilisateur du site                                                    |
+| [docs/DOC-TECHNIQUE.md](docs/DOC-TECHNIQUE.md)           | Documentation technique générée avec TypeDoc                                      |
+| [docs/PLAN-TESTS-MANUELS.md](docs/PLAN-TESTS-MANUELS.md) | Plan de tests manuels et résultats de la recette                                  |
+| [docs/ANALYSE-RISQUES.md](docs/ANALYSE-RISQUES.md)       | Analyse des risques et exigences de sécurité                                      |
+| [docs/AUDIT-ENTREES.md](docs/AUDIT-ENTREES.md)           | Audit de l'affichage des entrées utilisateur                                      |
+| [docs/API-MODERATION.md](docs/API-MODERATION.md)         | Contrat de l'API de modération                                                    |
+| [docs/GUIDE-MODERATION.md](docs/GUIDE-MODERATION.md)     | Guide pas à pas du module de modération                                           |
+| [docs/VALIDATION.md](docs/VALIDATION.md)                 | Règles de validation                                                              |
 
 ## Méthode de travail
 
