@@ -43,7 +43,7 @@ npm run dev                 # développement, rechargement automatique
 
 L'application est disponible sur le port défini par `PORT` dans `.env` (3000 par défaut) : <http://localhost:3000/login.html>.
 
-En production : `npm run build` puis `npm start`.
+En production : `npm start`, qui compile le code et prépare la base avant de démarrer.
 
 ### Avec Docker
 
@@ -51,7 +51,7 @@ En production : `npm run build` puis `npm start`.
 docker compose up --build
 ```
 
-`docker-compose.yml` publie le port 1337 : dans `.env`, mettre `PORT=1337` et `SITE_ORIGIN="http://localhost:1337"`. La base SQLite (`prisma/`) et les fichiers envoyés (`public/uploads/`) sont conservés entre deux démarrages.
+Le site est sur <http://localhost:1337> (le fichier `.env` doit exister, copié depuis `.env.example`). La base SQLite (`prisma/`) et les fichiers envoyés (`public/uploads/`) sont conservés entre deux démarrages.
 
 ### Variables d'environnement
 
@@ -78,7 +78,7 @@ Se reconnecter ensuite pour accéder à `/moderation.html`. Rôles possibles : `
 | ------------------------------------- | --------------------------------------------------------------------------------- |
 | `npm run dev`                         | Serveur de développement avec rechargement                                        |
 | `npm run build`                       | Compilation TypeScript vers `dist/`                                               |
-| `npm start`                           | Lance la version compilée                                                         |
+| `npm start`                           | Compile, prépare la base, puis lance la version compilée                          |
 | `npm test`                            | Tests Vitest sur une base SQLite temporaire isolée (`npx vitest` seul est refusé) |
 | `npx tsc --noEmit`                    | Vérification des types                                                            |
 | `npm run db:push`                     | Crée ou met à jour la base selon `prisma/schema.prisma`                           |

@@ -1,33 +1,42 @@
 # Installation
 
-Ces étapes permettent de lancer Vistagram en local.
+Ces étapes permettent de lancer Vistagram en local. Il faut Node.js 22.
 
 ## 1. Installer les dépendances
 
 ```bash
-npm ci
+npm install
 ```
 
 ## 2. Configurer les variables d'environnement
 
-Copier `.env.example` en `.env` à la racine du projet, puis renseigner les valeurs (en particulier `JWT_SECRET`) :
+Copier `.env.example` en `.env` à la racine du projet :
 
 ```bash
 cp .env.example .env
 ```
 
-## 3. Initialiser la base de données
+Sous Windows (invite de commandes) : `copy .env.example .env`.
 
-```bash
-npm run db:push
-```
+Les valeurs d'exemple suffisent pour un essai en local. Avant une mise en ligne, remplacer `JWT_SECRET` par une longue valeur aléatoire.
 
-Cette commande applique le schéma Prisma à la base SQLite définie par `DATABASE_URL` dans `.env`.
-
-## 4. Lancer l'application
+## 3. Lancer l'application
 
 ```bash
 npm start
 ```
 
-L'application est alors disponible sur le port défini par `PORT` dans `.env`.
+`npm start` compile d'abord le TypeScript, crée la base SQLite si elle n'existe pas et met son schéma à jour, puis démarre le serveur. Il n'y a rien d'autre à lancer.
+
+L'application est alors disponible sur le port défini par `PORT` dans `.env` (3000 par défaut) : <http://localhost:3000/login.html>.
+
+Pour développer, `npm run dev` relance le serveur à chaque modification du code (après avoir lancé une fois `npm run db:push`).
+
+## Avec Docker
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+L'application est disponible sur <http://localhost:1337/login.html>. La base (`prisma/`) et les fichiers envoyés (`public/uploads/`) sont conservés entre deux démarrages.

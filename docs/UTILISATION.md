@@ -15,7 +15,7 @@ Il s'adresse à la personne qui installe et administre l'application. Les autres
 
 ## 1. Lancer l'application
 
-Trois façons de lancer Vistagram. Dans tous les cas, il faut d'abord un fichier `.env` (voir [section 2](#2-configuration)) et une base initialisée avec `npm run db:push`.
+Trois façons de lancer Vistagram. Dans tous les cas, il faut d'abord un fichier `.env`, copié depuis `.env.example` (voir [section 2](#2-configuration)). `npm start` et Docker préparent la base eux-mêmes ; avec `npm run dev`, lancer une fois `npm run db:push` avant.
 
 ### En développement
 
@@ -28,11 +28,10 @@ Le serveur redémarre tout seul à chaque modification du code. Il écoute sur l
 ### En production, sans Docker
 
 ```bash
-npm run build
 npm start
 ```
 
-`npm run build` compile le TypeScript dans `dist/`. **Sans cette étape, `npm start` échoue** : `dist/server.js` n'existe pas encore. Il faut relancer `npm run build` après chaque mise à jour du code.
+`npm start` compile d'abord le TypeScript dans `dist/`, crée ou met à jour la base, puis démarre le serveur. Après une mise à jour du code, il suffit de le relancer.
 
 ### Avec Docker
 
@@ -40,7 +39,7 @@ npm start
 docker compose up --build
 ```
 
-- `docker-compose.yml` publie le port **1337** : dans `.env`, mettre `PORT=1337` et `SITE_ORIGIN="http://localhost:1337"`.
+- Le site est sur le port **1337** : `docker-compose.yml` impose `PORT=1337` et `SITE_ORIGIN="http://localhost:1337"` au conteneur, quelle que soit la valeur de `.env`.
 - Au démarrage, le conteneur lance `npm run db:push` : il crée la base si elle manque et met le schéma à jour en conservant les données.
 - La base (`prisma/`) et les fichiers envoyés (`public/uploads/`) sont montés depuis le dossier du projet : ils sont conservés quand on reconstruit le conteneur.
 - Arrêter : `Ctrl+C`, ou `docker compose down` si le conteneur tourne en arrière-plan.
@@ -215,8 +214,8 @@ npm test
 
 | Symptôme | Cause probable | Solution |
 | -------- | -------------- | -------- |
-| `npm start` : `Cannot find module …/dist/server.js` | Le code n'a pas été compilé | `npm run build`, puis `npm start` |
-| Le site ne répond pas avec Docker | `PORT` de `.env` différent de 1337 | `PORT=1337` et `SITE_ORIGIN="http://localhost:1337"`, puis `docker compose up --build` |
+| `npm start` : « Définis DATABASE_URL » ou erreur Prisma au démarrage | Le fichier `.env` n'existe pas | `cp .env.example .env`, puis `npm start` |
+| `docker compose up` : « env file .env not found » | Le fichier `.env` n'existe pas | `cp .env.example .env`, puis `docker compose up --build` |
 | La messagerie ne se met pas à jour en direct | `SITE_ORIGIN` ne correspond pas à l'adresse ouverte dans le navigateur | Mettre exactement la même adresse et le même port, puis redémarrer |
 | Connexion impossible en ouvrant le site par une adresse IP en `http://` (avec Docker ou `NODE_ENV=production`) | Le cookie de session est marqué `Secure` | Passer par `http://localhost:<port>` ou par une adresse en `https://` |
 | Tout le monde est déconnecté après un redémarrage | `JWT_SECRET` a changé ou était absent | Fixer une valeur dans `.env` et ne plus la changer |
